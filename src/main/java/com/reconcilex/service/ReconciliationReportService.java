@@ -67,19 +67,6 @@ public class ReconciliationReportService {
             ReconciliationResultType.INTERNAL_DUPLICATE_DETECTED
     );
 
-    // ---- Unmatched bank types ----
-    private static final Set<ReconciliationResultType> UNMATCHED_BANK_TYPES = EnumSet.of(
-            ReconciliationResultType.MISSING_IN_INTERNAL,
-            ReconciliationResultType.BANK_DUPLICATE_DETECTED,
-            ReconciliationResultType.UNEXPECTED_BANK_DEBIT
-    );
-
-    // ---- Explained bank types (bank debit, but ruled-out / expected) ----
-    private static final Set<ReconciliationResultType> EXPLAINED_TYPES = EnumSet.of(
-            ReconciliationResultType.BANK_SERVICE_CHARGE,
-            ReconciliationResultType.IGNORED_FAILED_STATUS
-    );
-
     private static final int CSV_FETCH_SIZE = 500;
 
     private final JdbcTemplate jdbcTemplate;
@@ -454,15 +441,6 @@ public class ReconciliationReportService {
         } else {
             sb.append(value);
         }
-    }
-
-    private static String toSqlList(Set<ReconciliationResultType> types) {
-        StringBuilder sb = new StringBuilder();
-        for (ReconciliationResultType t : types) {
-            if (sb.length() > 0) sb.append(',');
-            sb.append('\'').append(t.name()).append('\'');
-        }
-        return sb.toString();
     }
 
     private static BigDecimal toBigDecimal(Object obj) {
