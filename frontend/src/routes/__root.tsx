@@ -124,7 +124,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     ],
     scripts: [
       {
-        children: `(function(){try{var k='reconcilex-theme';var s=localStorage.getItem(k);var d=s?s==='dark':window.matchMedia('(prefers-color-scheme: dark)').matches;document.documentElement.classList.toggle('dark',d);}catch(e){}})();`,
+        children: `(function(){try{var s=localStorage.getItem('reconcilex-theme');document.documentElement.classList.toggle('dark',s==='dark');}catch(e){}})();`,
       },
     ],
   }),
