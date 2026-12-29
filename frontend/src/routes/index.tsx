@@ -11,6 +11,7 @@ import { AuditView } from "@/components/AuditView";
 import { UserManagementView } from "@/components/UserManagementView";
 import { SettingsView } from "@/components/SettingsView";
 import { BackendHealthIndicator } from "@/components/BackendHealthIndicator";
+import { ThemeToggle } from "@/components/ThemeToggle";
 import { Shield, AlertTriangle, X, Menu, LogIn } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
@@ -206,6 +207,7 @@ function Index() {
               {/* Right Controls */}
               <div className="flex items-center gap-2 shrink-0">
                 <BackendHealthIndicator className="hidden sm:inline-flex rounded-full" />
+                <ThemeToggle />
                 <Button
                   size="sm"
                   onClick={openLoginModal}
@@ -252,6 +254,7 @@ function Index() {
                 type="button"
                 onClick={() => setMobileSidebarOpen(true)}
                 className="p-1.5 rounded-lg border border-border bg-card text-foreground hover:bg-secondary md:hidden shrink-0"
+                title="Open navigation menu"
                 aria-label="Open navigation menu"
               >
                 <Menu className="h-5 w-5" />
@@ -288,6 +291,7 @@ function Index() {
                 </div>
               )}
               <BackendHealthIndicator className="rounded-full" />
+              <ThemeToggle />
             </div>
           </header>
         )}

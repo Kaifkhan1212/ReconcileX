@@ -9,10 +9,12 @@ import {
 } from "@/lib/api";
 import { MATCHING_RULES } from "@/lib/matching-rules";
 import {
+  formatDateDdMmYyyy,
   formatIndianNumber,
   formatInr,
   getOutcomeLabel,
   getOutcomeTone,
+  getRuleLabel,
 } from "@/lib/utils";
 import type { RunSummaryResponse, ReconciliationResultDto } from "@/lib/types";
 import { Button } from "@/components/ui/button";
@@ -297,7 +299,7 @@ export function ResultsView({ initialRunId }: ResultsViewProps) {
               Ledger Outcomes &amp; Variance
             </h1>
             <span className="inline-flex items-center rounded-full border border-border bg-card px-2.5 py-0.5 text-xs font-mono font-medium text-foreground">
-              Run #{formatIndianNumber(activeRunId)}
+              Run #{activeRunId}
             </span>
             {summary && (
               <span className="inline-flex items-center gap-1 rounded-full border border-border bg-secondary px-2.5 py-0.5 text-xs font-medium text-foreground">
@@ -351,7 +353,7 @@ export function ResultsView({ initialRunId }: ResultsViewProps) {
       {/* Financial Overview KPI Rail */}
       {summaryLoading ? (
         <div className="p-8 text-center text-xs text-muted-foreground font-mono rounded-xl border border-border bg-card">
-          Loading financial ledger for Run #{formatIndianNumber(activeRunId)}...
+          Loading financial ledger for Run #{activeRunId}...
         </div>
       ) : summaryError ? (
         <div className="p-4 rounded-xl border border-match-missing/30 bg-match-missing/10 text-match-missing text-xs font-mono">
@@ -427,11 +429,11 @@ export function ResultsView({ initialRunId }: ResultsViewProps) {
             </div>
 
             {/* 4. Unmatched Bank Credits */}
-            <div className="rounded-xl border border-match-tolerance/30 bg-match-tolerance/5 p-4">
-              <div className="text-[11px] font-semibold text-match-tolerance uppercase tracking-wide">
+            <div className="rounded-xl border border-match-missing/30 bg-match-missing/5 p-4">
+              <div className="text-[11px] font-semibold text-match-missing uppercase tracking-wide">
                 Unmatched Bank (Cr)
               </div>
-              <div className="text-xl font-bold tracking-tight text-match-tolerance font-mono tabular-nums text-right mt-1.5">
+              <div className="text-xl font-bold tracking-tight text-match-missing font-mono tabular-nums text-right mt-1.5">
                 {formatInr(summary.unmatchedBankCreditValue)}
               </div>
               <p className="text-[11px] text-muted-foreground mt-2">
@@ -523,13 +525,52 @@ export function ResultsView({ initialRunId }: ResultsViewProps) {
               </div>
             </div>
           )}
+
+          {/* Matching Efficiency Bar */}
+          <div className="rounded-xl border border-border bg-card px-4 py-3.5 space-y-2.5">
+            <div className="flex items-center justify-between pb-2 border-b border-border">
+              <h2 className="text-xs font-semibold text-foreground uppercase tracking-wider font-mono">
+                Matching Efficiency
+              </h2>
+              <span className="text-[11px] font-mono text-muted-foreground">INR Balance</span>
+            </div>
+
+            <div className="space-y-2">
+              <div className="flex items-center justify-between text-xs">
+                <span className="text-muted-foreground">Total Run Volume</span>
+                <span className="font-mono text-foreground font-semibold tabular-nums">
+                  {formatInr(totalValueCalculated)}
+                </span>
+              </div>
+              <div className="w-full bg-secondary h-2.5 rounded-full overflow-hidden flex border border-border">
+                <div
+                  className="bg-match-exact h-full transition-all duration-300"
+                  style={{ width: `${matchRatio}%` }}
+                  title={`Matched: ${matchRatio}%`}
+                />
+                <div
+                  className="bg-match-missing h-full transition-all duration-300"
+                  style={{ width: `${100 - matchRatio}%` }}
+                  title={`Variance: ${100 - matchRatio}%`}
+                />
+              </div>
+              <div className="flex items-center justify-between text-[11px] font-mono text-muted-foreground">
+                <span className="flex items-center gap-1.5">
+                  <span className="h-2 w-2 rounded-full bg-match-exact" />
+                  Matched: {matchRatio}%
+                </span>
+                <span className="flex items-center gap-1.5">
+                  <span className="h-2 w-2 rounded-full bg-match-missing" />
+                  Variance: {100 - matchRatio}%
+                </span>
+              </div>
+            </div>
+          </div>
         </div>
       ) : null}
 
-      {/* 2-Column Workspace: Left 8-Cols Table, Right 4-Cols Sticky Analytics */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        {/* Left Column: Transaction Outcomes Table */}
-        <div className="lg:col-span-8 rounded-xl border border-border bg-card overflow-hidden">
+      {/* Full-Width Transaction Outcomes Table */}
+      <div className="rounded-xl border border-border bg-card overflow-hidden">
           <div className="p-4 border-b border-border flex items-center justify-between gap-2 flex-wrap">
             <div>
               <div className="flex items-center gap-2 flex-wrap">
@@ -642,7 +683,7 @@ export function ResultsView({ initialRunId }: ResultsViewProps) {
               </div>
             ) : results.length === 0 ? (
               <div className="p-8 text-center text-xs text-muted-foreground">
-                No transactions match the selected filter criteria for Run #{formatIndianNumber(activeRunId)}.
+                No transactions match the selected filter criteria for Run #{activeRunId}.
               </div>
             ) : (
               <div className="overflow-x-auto">
@@ -652,6 +693,7 @@ export function ResultsView({ initialRunId }: ResultsViewProps) {
                       <th className="py-2.5 px-3 font-semibold">ID</th>
                       <th className="py-2.5 px-3 font-semibold">OUTCOME</th>
                       <th className="py-2.5 px-3 font-semibold">RULE</th>
+                      <th className="py-2.5 px-3 font-semibold">DATE</th>
                       <th className="py-2.5 px-3 font-semibold text-right">VARIANCE</th>
                       <th className="py-2.5 px-3 font-semibold">INTERNAL TX</th>
                       <th className="py-2.5 px-3 font-semibold">BANK REF</th>
@@ -661,6 +703,9 @@ export function ResultsView({ initialRunId }: ResultsViewProps) {
                   <tbody className="divide-y divide-border font-mono text-xs">
                     {results.map((r) => {
                       const isExpanded = expandedRowId === r.id;
+                      const displayDate = formatDateDdMmYyyy(
+                        r.bankTransactionDate || r.internalTransactionDate,
+                      );
                       return (
                         <Fragment key={r.id}>
                           <tr
@@ -668,7 +713,7 @@ export function ResultsView({ initialRunId }: ResultsViewProps) {
                             onClick={() => setExpandedRowId(isExpanded ? null : r.id)}
                           >
                             <td className="py-2.5 px-3 font-semibold text-muted-foreground tabular-nums">
-                              #{formatIndianNumber(r.id)}
+                              #{r.id}
                             </td>
                             <td className="py-2.5 px-3 font-sans whitespace-nowrap">
                               <span
@@ -679,8 +724,11 @@ export function ResultsView({ initialRunId }: ResultsViewProps) {
                                 {getOutcomeLabel(r.resultType)}
                               </span>
                             </td>
-                            <td className="py-2.5 px-3 font-sans font-medium text-foreground text-[11px] truncate max-w-[140px]">
-                              {r.ruleName}
+                            <td className="py-2.5 px-3 font-sans font-medium text-foreground text-[11px] whitespace-nowrap">
+                              {getRuleLabel(r.ruleName)}
+                            </td>
+                            <td className="py-2.5 px-3 text-muted-foreground tabular-nums text-[11px] whitespace-nowrap">
+                              {displayDate}
                             </td>
                             <td className="py-2.5 px-3 tabular-nums text-right font-medium">
                               {r.amountDifference !== 0 &&
@@ -694,18 +742,18 @@ export function ResultsView({ initialRunId }: ResultsViewProps) {
                               )}
                             </td>
                             <td
-                              className="py-2.5 px-3 text-muted-foreground max-w-[110px] truncate"
+                              className="py-2.5 px-3 text-muted-foreground max-w-[140px] truncate"
                               title={r.internalTransactionIds || ""}
                             >
                               {r.internalTransactionIds || "—"}
                             </td>
                             <td
-                              className="py-2.5 px-3 text-muted-foreground max-w-[110px] truncate"
+                              className="py-2.5 px-3 text-muted-foreground max-w-[140px] truncate"
                               title={r.bankReferences || ""}
                             >
                               {r.bankReferences || "—"}
                             </td>
-                            <td className="py-2.5 px-3 text-muted-foreground max-w-[180px] truncate text-[11px] font-sans">
+                            <td className="py-2.5 px-3 text-muted-foreground max-w-[260px] truncate text-[11px] font-sans">
                               <div className="flex items-center justify-between gap-1">
                                 <span className="truncate">{r.explanation}</span>
                                 {isExpanded ? (
@@ -718,10 +766,10 @@ export function ResultsView({ initialRunId }: ResultsViewProps) {
                           </tr>
                           {isExpanded && (
                             <tr className="bg-secondary/35 border-b border-border">
-                              <td colSpan={7} className="p-3.5 text-xs text-foreground space-y-1.5 font-sans">
+                              <td colSpan={8} className="p-3.5 text-xs text-foreground space-y-1.5 font-sans">
                                 <div className="font-semibold text-foreground">Full Explanation:</div>
                                 <p className="text-muted-foreground">{r.explanation}</p>
-                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1 font-mono text-[11px]">
+                                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2 pt-1 font-mono text-[11px]">
                                   <div>
                                     <span className="text-muted-foreground">Internal Tx IDs:</span>{" "}
                                     <span className="text-foreground">{r.internalTransactionIds || "None"}</span>
@@ -729,6 +777,14 @@ export function ResultsView({ initialRunId }: ResultsViewProps) {
                                   <div>
                                     <span className="text-muted-foreground">Bank References:</span>{" "}
                                     <span className="text-foreground">{r.bankReferences || "None"}</span>
+                                  </div>
+                                  <div>
+                                    <span className="text-muted-foreground">Internal Date:</span>{" "}
+                                    <span className="text-foreground">{formatDateDdMmYyyy(r.internalTransactionDate)}</span>
+                                  </div>
+                                  <div>
+                                    <span className="text-muted-foreground">Bank Date:</span>{" "}
+                                    <span className="text-foreground">{formatDateDdMmYyyy(r.bankTransactionDate)}</span>
                                   </div>
                                 </div>
                               </td>
@@ -754,6 +810,8 @@ export function ResultsView({ initialRunId }: ResultsViewProps) {
                     size="sm"
                     disabled={page === 0 || resultsLoading}
                     onClick={() => void fetchResults(activeRunId, page - 1)}
+                    title="Previous page"
+                    aria-label="Previous page"
                     className="h-7 w-7 p-0 bg-card text-foreground"
                   >
                     <ChevronLeft className="h-3.5 w-3.5" />
@@ -763,6 +821,8 @@ export function ResultsView({ initialRunId }: ResultsViewProps) {
                     size="sm"
                     disabled={page >= totalPages - 1 || resultsLoading}
                     onClick={() => void fetchResults(activeRunId, page + 1)}
+                    title="Next page"
+                    aria-label="Next page"
                     className="h-7 w-7 p-0 bg-card text-foreground"
                   >
                     <ChevronRight className="h-3.5 w-3.5" />
@@ -772,88 +832,6 @@ export function ResultsView({ initialRunId }: ResultsViewProps) {
             )}
           </div>
         </div>
-
-        {/* Right Column: Sticky Analysis & Distribution Rail */}
-        <div className="lg:col-span-4 space-y-4 lg:sticky lg:top-24">
-          {/* Outcome Category Distribution */}
-          {summary?.countPerResultType && Object.keys(summary.countPerResultType).length > 0 && (
-            <div className="rounded-xl border border-border bg-card p-4 space-y-3">
-              <div className="flex items-center justify-between pb-2 border-b border-border">
-                <h2 className="text-xs font-semibold text-foreground uppercase tracking-wider font-mono">
-                  Outcome Categories
-                </h2>
-                <span className="text-[11px] text-muted-foreground">Filter</span>
-              </div>
-
-              <div className="space-y-1.5">
-                {Object.entries(summary.countPerResultType).map(([type, count]) => {
-                  const isActive = resultTypeFilter === type;
-                  return (
-                    <button
-                      key={type}
-                      type="button"
-                      onClick={() => handleTypeSelect(isActive ? "" : type)}
-                      className={`w-full flex items-center justify-between p-2 rounded-lg text-xs transition-colors border text-left cursor-pointer ${isActive
-                          ? "bg-accent text-accent-foreground border-ring/50"
-                          : "bg-background/70 text-foreground border-border hover:bg-secondary/60"
-                        }`}
-                    >
-                      <span className="flex items-center gap-2 font-medium text-xs truncate mr-2">
-                        <span className={`h-2 w-2 rounded-full shrink-0 ${getOutcomeDotColor(type)}`} />
-                        <span className="truncate">{getOutcomeLabel(type)}</span>
-                      </span>
-                      <span className="font-mono font-semibold tabular-nums px-2 py-0.5 rounded-full bg-card border border-border text-foreground text-[11px]">
-                        {formatIndianNumber(count)}
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-          )}
-
-          {/* Financial Reconciliation Ratio Card */}
-          <div className="rounded-xl border border-border bg-card p-4 space-y-3">
-            <div className="flex items-center justify-between pb-2 border-b border-border">
-              <h2 className="text-xs font-semibold text-foreground uppercase tracking-wider font-mono">
-                Matching Efficiency
-              </h2>
-              <span className="text-[11px] font-mono text-muted-foreground">INR Balance</span>
-            </div>
-
-            <div className="space-y-2">
-              <div className="flex items-center justify-between text-xs">
-                <span className="text-muted-foreground">Total Run Volume</span>
-                <span className="font-mono text-foreground font-semibold tabular-nums">
-                  {formatInr(totalValueCalculated)}
-                </span>
-              </div>
-              <div className="w-full bg-secondary h-2 rounded-full overflow-hidden flex border border-border">
-                <div
-                  className="bg-match-exact h-full transition-all duration-300"
-                  style={{ width: `${matchRatio}%` }}
-                  title={`Matched: ${matchRatio}%`}
-                />
-                <div
-                  className="bg-match-missing h-full transition-all duration-300"
-                  style={{ width: `${100 - matchRatio}%` }}
-                  title={`Variance: ${100 - matchRatio}%`}
-                />
-              </div>
-              <div className="flex items-center justify-between text-[11px] font-mono text-muted-foreground">
-                <span className="flex items-center gap-1.5">
-                  <span className="h-2 w-2 rounded-full bg-match-exact" />
-                  Matched: {matchRatio}%
-                </span>
-                <span className="flex items-center gap-1.5">
-                  <span className="h-2 w-2 rounded-full bg-match-missing" />
-                  Variance: {100 - matchRatio}%
-                </span>
-              </div>
-            </div>
-          </div>
-        </div>
       </div>
-    </div>
   );
 }

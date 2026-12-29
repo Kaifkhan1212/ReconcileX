@@ -1,5 +1,4 @@
 import { useAuth } from "@/lib/auth-context";
-import { BackendHealthIndicator } from "./BackendHealthIndicator";
 import type { ActiveTab } from "@/routes/index";
 import {
   Activity,
@@ -114,6 +113,7 @@ export function Sidebar({
             <button
               type="button"
               onClick={onCloseMobile}
+              title="Close navigation"
               aria-label="Close navigation"
               className="p-1.5 rounded-md text-muted-foreground hover:text-sidebar-foreground hover:bg-sidebar-accent/60 md:hidden"
             >
@@ -124,6 +124,7 @@ export function Sidebar({
             <button
               type="button"
               onClick={onToggleCollapse}
+              title={collapsed ? "Expand sidebar" : "Collapse sidebar"}
               aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
               className="hidden md:block p-1.5 rounded-md text-muted-foreground hover:text-sidebar-foreground hover:bg-sidebar-accent/60 transition-colors"
             >
@@ -201,6 +202,7 @@ export function Sidebar({
                     if (onCloseMobile) onCloseMobile();
                   }}
                   title="Sign In"
+                  aria-label="Sign In"
                   className="p-2 rounded-lg bg-card text-muted-foreground hover:text-foreground border border-sidebar-border transition-colors"
                 >
                   <LogIn className="h-4 w-4" />
@@ -251,15 +253,9 @@ export function Sidebar({
           })}
         </nav>
 
-        {/* Bottom Status & Sign Out */}
-        <div className="p-3 border-t border-sidebar-border space-y-2.5 bg-card/40">
-          {(!collapsed || mobileOpen) && (
-            <div className="flex items-center">
-              <BackendHealthIndicator className="w-full" />
-            </div>
-          )}
-
-          {isAuthenticated && (
+        {/* Bottom Sign Out */}
+        {isAuthenticated && (
+          <div className="p-3 border-t border-sidebar-border bg-card/40">
             <button
               type="button"
               onClick={() => {
@@ -267,6 +263,7 @@ export function Sidebar({
                 if (onCloseMobile) onCloseMobile();
               }}
               title={collapsed && !mobileOpen ? "Sign Out" : undefined}
+              aria-label={collapsed && !mobileOpen ? "Sign Out" : undefined}
               className={`w-full flex items-center rounded-lg text-xs font-medium text-muted-foreground hover:text-destructive hover:bg-destructive/10 transition-colors ${
                 collapsed && !mobileOpen ? "justify-center p-2.5" : "px-3 py-1.5 gap-2"
               }`}
@@ -274,8 +271,8 @@ export function Sidebar({
               <LogOut className="h-3.5 w-3.5 shrink-0" />
               {(!collapsed || mobileOpen) && <span>Sign Out</span>}
             </button>
-          )}
-        </div>
+          </div>
+        )}
       </aside>
     </>
   );

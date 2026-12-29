@@ -66,6 +66,7 @@ export function BackendHealthIndicator({
           type="button"
           onClick={handleManualRefresh}
           disabled={loading}
+          title="Refresh connection health"
           aria-label="Refresh connection health"
           className="ml-0.5 p-0.5 rounded text-muted-foreground hover:text-foreground transition-colors shrink-0"
         >

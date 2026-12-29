@@ -273,10 +273,10 @@ export function ImportsView({ onProceedToRun }: ImportsViewProps) {
             <span className="font-semibold block">Re-upload Required — Empty Import Detected</span>
             <p className="leading-relaxed">
               {bankPoisoned && internalPoisoned
-                ? `Import #${formatIndianNumber(bankResult!.data.importId)} (Bank) and Import #${formatIndianNumber(internalResult!.data.importId)} (Internal) both have 0 rows stored from an incomplete upload.`
+                ? `Import #${bankResult!.data.importId} (Bank) and Import #${internalResult!.data.importId} (Internal) both have 0 rows stored from an incomplete upload.`
                 : bankPoisoned
-                ? `Import #${formatIndianNumber(bankResult!.data.importId)} (Bank Statement) has 0 rows stored from an incomplete upload.`
-                : `Import #${formatIndianNumber(internalResult!.data.importId)} (Internal Ledger) has 0 rows stored from an incomplete upload.`}
+                ? `Import #${bankResult!.data.importId} (Bank Statement) has 0 rows stored from an incomplete upload.`
+                : `Import #${internalResult!.data.importId} (Internal Ledger) has 0 rows stored from an incomplete upload.`}
               {" "}Re-upload the same CSV file(s) to clear the partial state and ingest all rows.
             </p>
           </div>
@@ -291,7 +291,7 @@ export function ImportsView({ onProceedToRun }: ImportsViewProps) {
             <div>
               <span className="font-semibold">Both ledgers are ready.</span>{" "}
               <span className="text-muted-foreground">
-                Bank Statement #{formatIndianNumber(bankResult?.data.importId)} ({formatIndianNumber(bankResult?.data.insertedRows)} rows) and Internal Ledger #{formatIndianNumber(internalResult?.data.importId)} ({formatIndianNumber(internalResult?.data.insertedRows)} rows) can now be matched.
+                Bank Statement #{bankResult?.data.importId} ({formatIndianNumber(bankResult?.data.insertedRows)} rows) and Internal Ledger #{internalResult?.data.importId} ({formatIndianNumber(internalResult?.data.insertedRows)} rows) can now be matched.
               </span>
             </div>
           </div>
@@ -303,7 +303,7 @@ export function ImportsView({ onProceedToRun }: ImportsViewProps) {
             className="h-8 text-xs font-semibold gap-1.5 bg-primary hover:bg-primary/90 text-primary-foreground shrink-0"
           >
             <PlayCircle className="h-3.5 w-3.5" />
-            <span>Launch Reconciliation Run</span>
+            <span>Continue to matching</span>
           </Button>
         </div>
       )}
@@ -385,7 +385,7 @@ export function ImportsView({ onProceedToRun }: ImportsViewProps) {
                 </span>
               </div>
 
-              {renderStageStepper(bankStage, bankSha256)}
+              {!bankResult?.isDuplicate && renderStageStepper(bankStage, bankSha256)}
 
               {bankError && (
                 <div className="flex items-start gap-2 p-3 text-xs rounded-lg bg-match-missing/10 text-match-missing border border-match-missing/25">
@@ -431,7 +431,9 @@ export function ImportsView({ onProceedToRun }: ImportsViewProps) {
                   {bankResult.isDuplicate ? (
                     <span className="inline-flex items-center gap-1 text-[11px] font-medium text-match-missing bg-match-missing/10 border border-match-missing/25 px-2 py-0.5 rounded-full">
                       <AlertTriangle className="h-3 w-3" />
-                      Duplicate rejected: Import #{formatIndianNumber(bankResult.data.importId)}
+                      {bankResult.data.insertedRows > 0
+                        ? `Already uploaded, Import #${bankResult.data.importId} is ready`
+                        : `Duplicate rejected: Import #${bankResult.data.importId}`}
                     </span>
                   ) : (
                     <span className="inline-flex items-center gap-1 text-[11px] font-medium text-foreground bg-secondary border border-border px-2 py-0.5 rounded-full">
@@ -441,7 +443,7 @@ export function ImportsView({ onProceedToRun }: ImportsViewProps) {
                   )}
                 </div>
                 <span className="font-mono text-xs font-semibold text-foreground">
-                  Import #{formatIndianNumber(bankResult.data.importId)}
+                  Import #{bankResult.data.importId}
                 </span>
               </div>
 
@@ -457,7 +459,7 @@ export function ImportsView({ onProceedToRun }: ImportsViewProps) {
                     </span>
                   ) : (
                     <span>
-                      This identical CSV file was already imported with {formatIndianNumber(bankResult.data.insertedRows)} rows. Duplicate upload was blocked to prevent double-counting — Import #{formatIndianNumber(bankResult.data.importId)} is ready.
+                      Already uploaded, Import #{bankResult.data.importId} is ready ({formatIndianNumber(bankResult.data.insertedRows)} rows). Duplicate upload was blocked to prevent double-counting.
                     </span>
                   )}
                 </div>
@@ -570,7 +572,7 @@ export function ImportsView({ onProceedToRun }: ImportsViewProps) {
                 </span>
               </div>
 
-              {renderStageStepper(internalStage, internalSha256)}
+              {!internalResult?.isDuplicate && renderStageStepper(internalStage, internalSha256)}
 
               {internalError && (
                 <div className="flex items-start gap-2 p-3 text-xs rounded-lg bg-match-missing/10 text-match-missing border border-match-missing/25">
@@ -616,7 +618,9 @@ export function ImportsView({ onProceedToRun }: ImportsViewProps) {
                   {internalResult.isDuplicate ? (
                     <span className="inline-flex items-center gap-1 text-[11px] font-medium text-match-missing bg-match-missing/10 border border-match-missing/25 px-2 py-0.5 rounded-full">
                       <AlertTriangle className="h-3 w-3" />
-                      Duplicate rejected: Import #{formatIndianNumber(internalResult.data.importId)}
+                      {internalResult.data.insertedRows > 0
+                        ? `Already uploaded, Import #${internalResult.data.importId} is ready`
+                        : `Duplicate rejected: Import #${internalResult.data.importId}`}
                     </span>
                   ) : (
                     <span className="inline-flex items-center gap-1 text-[11px] font-medium text-foreground bg-secondary border border-border px-2 py-0.5 rounded-full">
@@ -626,7 +630,7 @@ export function ImportsView({ onProceedToRun }: ImportsViewProps) {
                   )}
                 </div>
                 <span className="font-mono text-xs font-semibold text-foreground">
-                  Import #{formatIndianNumber(internalResult.data.importId)}
+                  Import #{internalResult.data.importId}
                 </span>
               </div>
 
@@ -642,7 +646,7 @@ export function ImportsView({ onProceedToRun }: ImportsViewProps) {
                     </span>
                   ) : (
                     <span>
-                      This identical CSV file was already imported with {formatIndianNumber(internalResult.data.insertedRows)} rows. Duplicate upload was blocked to prevent double-counting — Import #{formatIndianNumber(internalResult.data.importId)} is ready.
+                      Already uploaded, Import #{internalResult.data.importId} is ready ({formatIndianNumber(internalResult.data.insertedRows)} rows). Duplicate upload was blocked to prevent double-counting.
                     </span>
                   )}
                 </div>

@@ -1,5 +1,6 @@
 import { clsx, type ClassValue } from "clsx";
 import { twMerge } from "tailwind-merge";
+import { MATCHING_RULES } from "./matching-rules";
 
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
@@ -89,4 +90,136 @@ const AUDIT_EVENT_LABELS: Record<string, string> = {
 /** Client-friendly label for audit event codes. */
 export function getAuditEventLabel(eventType: string): string {
   return AUDIT_EVENT_LABELS[eventType] ?? eventType;
+}
+
+/** Format an ISO date or timestamp as dd/mm/yyyy (e.g. 30/12/2026). */
+export function formatDateDdMmYyyy(value?: string | null): string {
+  if (!value) return "—";
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return value;
+  return date.toLocaleDateString("en-GB", {
+    day: "2-digit",
+    month: "2-digit",
+    year: "numeric",
+  });
+}
+
+/** Format an ISO timestamp with date (including year) and time for table cells. */
+export function formatDateTimeWithYear(value?: string | null): string {
+  if (!value) return "—";
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return value;
+  return date.toLocaleString("en-GB", {
+    day: "2-digit",
+    month: "2-digit",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: false,
+  });
+}
+
+const RULE_LABELS_BY_CLASS: Record<string, string> = Object.fromEntries(
+  MATCHING_RULES.map((rule) => [rule.ruleClass, rule.label]),
+);
+
+/** Map backend rule class name (e.g. ExactMatchRule) to a readable label. */
+export function getRuleLabel(ruleName?: string | null): string {
+  if (!ruleName) return "—";
+  return RULE_LABELS_BY_CLASS[ruleName] ?? ruleName;
+}
+
+/** Turn audit event JSON/raw details into a readable summary sentence for table rows. */
+export function formatAuditDetailsSummary(
+  eventType: string,
+  rawDetails?: string | null,
+): string {
+  if (!rawDetails || !rawDetails.trim()) return "—";
+
+  let parsed: Record<string, unknown> | null = null;
+  try {
+    const candidate = JSON.parse(rawDetails) as unknown;
+    if (candidate && typeof candidate === "object" && !Array.isArray(candidate)) {
+      parsed = candidate as Record<string, unknown>;
+    }
+  } catch {
+    return rawDetails;
+  }
+
+  if (!parsed) return rawDetails;
+
+  const str = (key: string) => {
+    const val = parsed?.[key];
+    return val !== undefined && val !== null && String(val).trim() !== ""
+      ? String(val)
+      : null;
+  };
+  const num = (key: string) => {
+    const val = parsed?.[key];
+    return typeof val === "number" ? formatIndianNumber(val) : null;
+  };
+
+  if (eventType.startsWith("IMPORT_")) {
+    const fileName = str("fileName") ?? str("filename");
+    const fileType = str("fileType");
+    const total = num("totalRows");
+    const inserted = num("insertedRows");
+    const reason = str("reason") ?? str("error") ?? str("message");
+
+    if (eventType === "IMPORT_DUPLICATE_REJECTED") {
+      const importId = str("existingImportId") ?? str("importId");
+      return `Blocked duplicate upload${fileName ? ` of ${fileName}` : ""}${importId ? ` (existing Import #${importId})` : ""}.`;
+    }
+    if (eventType === "IMPORT_FAILED") {
+      return `Import failed${fileName ? ` for ${fileName}` : ""}${reason ? `: ${reason}` : "."}`;
+    }
+    if (fileName || inserted || total) {
+      const kind =
+        fileType === "BANK_STATEMENT"
+          ? "bank statement"
+          : fileType === "INTERNAL_TRANSACTIONS"
+            ? "internal ledger"
+            : "file";
+      const counts = [
+        total ? `${total} rows read` : null,
+        inserted ? `${inserted} inserted` : null,
+      ]
+        .filter(Boolean)
+        .join(", ");
+      return `Processed ${kind}${fileName ? ` ${fileName}` : ""}${counts ? ` (${counts})` : ""}.`;
+    }
+  }
+
+  if (eventType.startsWith("RUN_")) {
+    const bankId = str("bankImportId");
+    const internalId = str("internalImportId");
+    const totalResults = num("totalResults");
+    const reason = str("reason") ?? str("error") ?? str("message");
+
+    if (eventType === "RUN_STARTED" && (bankId || internalId)) {
+      return `Started matching Bank #${bankId ?? "?"} against Internal #${internalId ?? "?"}.`;
+    }
+    if (eventType === "RUN_COMPLETED") {
+      return `Completed reconciliation${totalResults ? ` with ${totalResults} result rows` : ""}.`;
+    }
+    if (eventType === "RUN_FAILED") {
+      return `Reconciliation run failed${reason ? `: ${reason}` : "."}`;
+    }
+  }
+
+  if (eventType === "USER_CREATED") {
+    const username = str("username");
+    const role = str("role");
+    if (username) {
+      return `Created user ${username}${role ? ` with ${role} role` : ""}.`;
+    }
+  }
+
+  if (eventType === "LOGIN_FAILED") {
+    const username = str("username");
+    return `Failed sign-in attempt${username ? ` for ${username}` : ""}.`;
+  }
+
+  const parts = Object.entries(parsed).map(([k, v]) => `${k}: ${String(v)}`);
+  return parts.length > 0 ? parts.join(" • ") : rawDetails;
 }

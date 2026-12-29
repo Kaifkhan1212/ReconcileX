@@ -162,6 +162,7 @@ export function UserManagementView() {
                   onClick={() => setShowPassword(!showPassword)}
                   className="absolute right-2.5 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground p-0.5"
                   title={showPassword ? "Hide password" : "Show password"}
+                  aria-label={showPassword ? "Hide password" : "Show password"}
                 >
                   {showPassword ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
                 </button>
@@ -174,11 +175,10 @@ export function UserManagementView() {
                 <button
                   type="button"
                   onClick={() => setRole("VIEWER")}
-                  className={`p-2.5 rounded-lg border text-left transition-colors cursor-pointer ${
-                    role === "VIEWER"
+                  className={`p-2.5 rounded-lg border text-left transition-colors cursor-pointer ${role === "VIEWER"
                       ? "border-ring bg-accent text-accent-foreground"
                       : "border-border bg-background text-muted-foreground hover:bg-secondary/60 hover:text-foreground"
-                  }`}
+                    }`}
                 >
                   <div className="text-xs font-semibold font-mono text-foreground">VIEWER</div>
                   <div className="text-[11px] mt-0.5 text-muted-foreground">Read-only reporting</div>
@@ -187,11 +187,10 @@ export function UserManagementView() {
                 <button
                   type="button"
                   onClick={() => setRole("ADMIN")}
-                  className={`p-2.5 rounded-lg border text-left transition-colors cursor-pointer ${
-                    role === "ADMIN"
+                  className={`p-2.5 rounded-lg border text-left transition-colors cursor-pointer ${role === "ADMIN"
                       ? "border-ring bg-accent text-accent-foreground"
                       : "border-border bg-background text-muted-foreground hover:bg-secondary/60 hover:text-foreground"
-                  }`}
+                    }`}
                 >
                   <div className="text-xs font-semibold font-mono text-foreground">ADMIN</div>
                   <div className="text-[11px] mt-0.5 text-muted-foreground">Full operations access</div>
@@ -276,7 +275,7 @@ export function UserManagementView() {
                         return (
                           <tr key={u.id} className="hover:bg-secondary/40 transition-colors">
                             <td className="py-2.5 px-3 font-semibold text-foreground tabular-nums">
-                              #{formatIndianNumber(u.id)}
+                              #{u.id}
                             </td>
                             <td className="py-2.5 px-3">
                               <span className="font-semibold text-foreground mr-1.5">{u.username}</span>
@@ -288,11 +287,10 @@ export function UserManagementView() {
                             </td>
                             <td className="py-2.5 px-3">
                               <span
-                                className={`inline-block px-2 py-0.5 rounded-full text-[10px] font-semibold border border-border ${
-                                  u.role === "ADMIN"
+                                className={`inline-block px-2 py-0.5 rounded-full text-[10px] font-semibold border border-border ${u.role === "ADMIN"
                                     ? "bg-accent text-accent-foreground"
                                     : "bg-secondary text-secondary-foreground"
-                                }`}
+                                  }`}
                               >
                                 {u.role}
                               </span>
@@ -307,7 +305,7 @@ export function UserManagementView() {
                                 type="button"
                                 onClick={() => copyUsername(u.id, u.username)}
                                 className="p-1 rounded text-muted-foreground hover:text-foreground hover:bg-secondary transition-colors"
-                                title="Copy username"
+                                title={copiedId === u.id ? "Copied username" : `Copy username ${u.username}`}
                                 aria-label={`Copy username ${u.username}`}
                               >
                                 {copiedId === u.id ? (

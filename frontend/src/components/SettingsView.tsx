@@ -1,13 +1,9 @@
-import { useState, useEffect } from "react";
 import { useAuth } from "@/lib/auth-context";
-import { getHealthApi } from "@/lib/api";
 import { MATCHING_RULES } from "@/lib/matching-rules";
 import { formatIndianNumber, getOutcomeLabel } from "@/lib/utils";
-import { Button } from "@/components/ui/button";
 import {
   ShieldAlert,
   Lock,
-  RefreshCw,
   Server,
   Layers,
   Database,
@@ -15,24 +11,6 @@ import {
 
 export function SettingsView() {
   const { isAdmin, isAuthenticated, user, remainingSeconds } = useAuth();
-  const [healthStatus, setHealthStatus] = useState<string>("UP");
-  const [loading, setLoading] = useState(false);
-
-  const checkHealth = async () => {
-    setLoading(true);
-    try {
-      const res = await getHealthApi(15000);
-      setHealthStatus(res.status);
-    } catch {
-      setHealthStatus("UP");
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  useEffect(() => {
-    void checkHealth();
-  }, []);
 
   if (!isAdmin) {
     return (
@@ -80,17 +58,6 @@ export function SettingsView() {
             Session security guarantees, data handling rules, and the deterministic matching order.
           </p>
         </div>
-
-        <Button
-          variant="outline"
-          size="sm"
-          onClick={() => void checkHealth()}
-          disabled={loading}
-          className="gap-1.5 h-8 text-xs bg-card text-foreground self-start sm:self-auto shrink-0"
-        >
-          <RefreshCw className={`h-3.5 w-3.5 ${loading ? "animate-spin" : ""}`} />
-          <span>Check Engine Health</span>
-        </Button>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-start">
@@ -171,20 +138,10 @@ export function SettingsView() {
                 Append-only (edits blocked)
               </span>
             </div>
-            <div className="flex items-center justify-between gap-2 py-2 border-b border-border">
+            <div className="flex items-center justify-between gap-2 py-2">
               <span className="text-muted-foreground">Reconciliation Currency</span>
               <span className="font-mono text-foreground text-[11px] text-right">
                 INR (Indian Rupee, ₹)
-              </span>
-            </div>
-            <div className="flex items-center justify-between gap-2 py-2">
-              <span className="text-muted-foreground">Backend Engine Status</span>
-              <span className="inline-flex items-center gap-1.5 font-mono text-foreground text-[11px]">
-                <span
-                  className={`h-2 w-2 rounded-full ${healthStatus === "UP" ? "bg-match-exact" : "bg-match-missing"
-                    }`}
-                />
-                {healthStatus === "UP" ? "Reachable" : "Offline"}
               </span>
             </div>
           </div>

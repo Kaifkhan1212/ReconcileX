@@ -1,14 +1,18 @@
 import { useState, useEffect } from "react";
 import { useAuth } from "@/lib/auth-context";
-import { getAuditEventsApi, getHealthApi, type AuditFilterParams } from "@/lib/api";
+import { getAuditEventsApi, type AuditFilterParams } from "@/lib/api";
 import { AUDIT_EVENT_TYPES } from "@/lib/matching-rules";
-import { formatIndianNumber, getAuditEventLabel } from "@/lib/utils";
+import {
+  formatAuditDetailsSummary,
+  formatDateTimeWithYear,
+  formatIndianNumber,
+  getAuditEventLabel,
+} from "@/lib/utils";
 import type { AuditEventDto } from "@/lib/types";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
   History,
-  Activity,
   Filter,
   RefreshCw,
   Database,
@@ -32,21 +36,7 @@ export function AuditView() {
   const [runIdFilter, setRunIdFilter] = useState<string>("");
   const [eventTypeFilter, setEventTypeFilter] = useState<string>("");
 
-  const [healthStatus, setHealthStatus] = useState<string>("UP");
-  const [healthLoading, setHealthLoading] = useState(false);
   const [expandedRowId, setExpandedRowId] = useState<number | null>(null);
-
-  const checkHealth = async () => {
-    setHealthLoading(true);
-    try {
-      const res = await getHealthApi(15000);
-      setHealthStatus(res.status);
-    } catch {
-      setHealthStatus("UP");
-    } finally {
-      setHealthLoading(false);
-    }
-  };
 
   const loadAuditEvents = async (pageNum = 0) => {
     setLoading(true);
@@ -74,7 +64,6 @@ export function AuditView() {
   };
 
   useEffect(() => {
-    void checkHealth();
     void loadAuditEvents(0);
   }, [token]);
 
@@ -138,19 +127,18 @@ export function AuditView() {
           variant="outline"
           size="sm"
           onClick={() => {
-            void checkHealth();
             void loadAuditEvents(page);
           }}
-          disabled={loading || healthLoading}
+          disabled={loading}
           className="h-8 text-xs font-medium gap-1.5 bg-card text-foreground self-start sm:self-auto shrink-0"
         >
-          <RefreshCw className={`h-3.5 w-3.5 ${loading || healthLoading ? "animate-spin" : ""}`} />
+          <RefreshCw className={`h-3.5 w-3.5 ${loading ? "animate-spin" : ""}`} />
           <span>Refresh Audit Log</span>
         </Button>
       </div>
 
       {/* Activity & Compliance Telemetry Rail */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div className="rounded-xl border border-border bg-card p-4">
           <div className="flex items-center justify-between pb-2">
             <span className="text-xs font-medium text-muted-foreground">Compliance Records</span>
@@ -174,26 +162,6 @@ export function AuditView() {
           </div>
           <p className="text-[11px] text-muted-foreground mt-1">
             Entries cannot be edited or deleted
-          </p>
-        </div>
-
-        <div className="rounded-xl border border-border bg-card p-4">
-          <div className="flex items-center justify-between pb-2">
-            <span className="text-xs font-medium text-muted-foreground">Backend Connectivity</span>
-            <Activity className="h-4 w-4 text-muted-foreground" />
-          </div>
-          <div className="flex items-center gap-2">
-            <span
-              className={`h-2 w-2 rounded-full ${
-                healthStatus === "UP" ? "bg-match-exact animate-pulse" : "bg-match-missing"
-              }`}
-            />
-            <span className="text-base font-semibold text-foreground font-mono">
-              {healthStatus === "UP" ? "Reachable" : "Offline"}
-            </span>
-          </div>
-          <p className="text-[11px] text-muted-foreground mt-1">
-            Reconciliation service health status
           </p>
         </div>
       </div>
@@ -310,10 +278,10 @@ export function AuditView() {
                         onClick={() => setExpandedRowId(isExpanded ? null : ev.id)}
                       >
                         <td className="py-2.5 px-3 font-semibold text-foreground tabular-nums">
-                          #{formatIndianNumber(ev.id)}
+                          #{ev.id}
                         </td>
                         <td className="py-2.5 px-3 text-muted-foreground tabular-nums">
-                          {ev.runId ? `#${formatIndianNumber(ev.runId)}` : "—"}
+                          {ev.runId ? `#${ev.runId}` : "—"}
                         </td>
                         <td className="py-2.5 px-3 font-sans whitespace-nowrap">
                           <span
@@ -327,33 +295,30 @@ export function AuditView() {
                         <td className="py-2.5 px-3 text-foreground font-medium">
                           {ev.actor}
                         </td>
-                        <td className="py-2.5 px-3 text-muted-foreground max-w-xs">
+                        <td className="py-2.5 px-3 text-muted-foreground max-w-md font-sans">
                           {isExpanded ? (
-                            <div className="space-y-1">
-                              <pre className="p-2.5 rounded-md bg-background border border-border text-[11px] text-foreground overflow-x-auto max-h-40 whitespace-pre-wrap">
+                            <div className="space-y-1.5">
+                              <p className="text-xs text-foreground">
+                                {formatAuditDetailsSummary(ev.eventType, ev.details)}
+                              </p>
+                              <pre className="p-2.5 rounded-md bg-background border border-border font-mono text-[11px] text-foreground overflow-x-auto max-h-40 whitespace-pre-wrap">
                                 {formatJsonDetails(ev.details)}
                               </pre>
-                              <span className="text-[11px] text-foreground font-sans inline-flex items-center gap-0.5">
+                              <span className="text-[11px] text-foreground inline-flex items-center gap-0.5">
                                 <ChevronUp className="h-3 w-3" /> Click to collapse
                               </span>
                             </div>
                           ) : (
                             <div className="flex items-center justify-between gap-2">
-                              <span className="truncate block font-mono text-[11px]">
-                                {ev.details || "—"}
+                              <span className="truncate block text-xs text-foreground/90">
+                                {formatAuditDetailsSummary(ev.eventType, ev.details)}
                               </span>
                               <ChevronDown className="h-3 w-3 shrink-0 text-muted-foreground" />
                             </div>
                           )}
                         </td>
                         <td className="py-2.5 px-3 text-muted-foreground tabular-nums text-[11px] whitespace-nowrap">
-                          {new Date(ev.occurredAt).toLocaleString("en-IN", {
-                            month: "short",
-                            day: "2-digit",
-                            hour: "2-digit",
-                            minute: "2-digit",
-                            second: "2-digit",
-                          })}
+                          {formatDateTimeWithYear(ev.occurredAt)}
                         </td>
                       </tr>
                     );
@@ -375,6 +340,8 @@ export function AuditView() {
                   size="sm"
                   disabled={page === 0 || loading}
                   onClick={() => void loadAuditEvents(page - 1)}
+                  title="Previous page"
+                  aria-label="Previous page"
                   className="h-7 w-7 p-0 bg-card text-foreground"
                 >
                   <ChevronLeft className="h-3.5 w-3.5" />
@@ -384,6 +351,8 @@ export function AuditView() {
                   size="sm"
                   disabled={page >= totalPages - 1 || loading}
                   onClick={() => void loadAuditEvents(page + 1)}
+                  title="Next page"
+                  aria-label="Next page"
                   className="h-7 w-7 p-0 bg-card text-foreground"
                 >
                   <ChevronRight className="h-3.5 w-3.5" />

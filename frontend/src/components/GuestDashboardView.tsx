@@ -16,102 +16,99 @@ interface GuestDashboardViewProps {
   onNavigate: (tab: ActiveTab) => void;
 }
 
+interface SamplePair {
+  id: string;
+  bankRef: string;
+  bankAmount: string;
+  bankDate: string;
+  ledgerId: string;
+  ledgerAmount: string;
+  ledgerDate: string;
+  statusLabel: string;
+  tone: "exact" | "tolerance" | "missing";
+  delayMs: number;
+}
+
+const SAMPLE_PAIRS: SamplePair[] = [
+  {
+    id: "exact",
+    bankRef: "BNK-1041",
+    bankAmount: "₹12,500.00",
+    bankDate: "14/12/2026",
+    ledgerId: "TXN-8821",
+    ledgerAmount: "₹12,500.00",
+    ledgerDate: "14/12/2026",
+    statusLabel: "Exact match",
+    tone: "exact",
+    delayMs: 100,
+  },
+  {
+    id: "date",
+    bankRef: "BNK-1042",
+    bankAmount: "₹8,400.00",
+    bankDate: "16/12/2026",
+    ledgerId: "TXN-8822",
+    ledgerAmount: "₹8,400.00",
+    ledgerDate: "14/12/2026",
+    statusLabel: "Date mismatch (+2d)",
+    tone: "tolerance",
+    delayMs: 320,
+  },
+  {
+    id: "amount",
+    bankRef: "BNK-1043",
+    bankAmount: "₹4,910.00",
+    bankDate: "14/12/2026",
+    ledgerId: "TXN-8823",
+    ledgerAmount: "₹5,000.00",
+    ledgerDate: "14/12/2026",
+    statusLabel: "Amount mismatch (-₹90.00)",
+    tone: "tolerance",
+    delayMs: 540,
+  },
+  {
+    id: "missing",
+    bankRef: "BNK-1044",
+    bankAmount: "₹3,200.00",
+    bankDate: "14/12/2026",
+    ledgerId: "No matching entry",
+    ledgerAmount: "—",
+    ledgerDate: "—",
+    statusLabel: "Missing in internal",
+    tone: "missing",
+    delayMs: 760,
+  },
+];
+
+function getToneClasses(tone: SamplePair["tone"]) {
+  if (tone === "exact") {
+    return {
+      pill: "bg-match-exact/10 text-match-exact border-match-exact/35",
+      dot: "bg-match-exact",
+      stroke: "stroke-match-exact",
+    };
+  }
+  if (tone === "tolerance") {
+    return {
+      pill: "bg-match-tolerance/10 text-match-tolerance border-match-tolerance/35",
+      dot: "bg-match-tolerance",
+      stroke: "stroke-match-tolerance",
+    };
+  }
+  return {
+    pill: "bg-match-missing/10 text-match-missing border-match-missing/35",
+    dot: "bg-match-missing",
+    stroke: "stroke-match-missing",
+  };
+}
+
 export function GuestDashboardView({ onNavigate: _onNavigate }: GuestDashboardViewProps) {
   const { openLoginModal } = useAuth();
 
   return (
-    <div className="space-y-16 sm:space-y-20 max-w-6xl mx-auto">
-      {/* Hero Section: Tilted Taped Pastel Cards + Italic Serif Headline */}
-      <section className="relative home-hero-wash rounded-3xl pt-4 pb-8 sm:pt-6 sm:pb-12 px-2 sm:px-4">
-        {/* Fanned Pastel Specimen Cards (Tilted with Tape — Home Page Only) */}
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4 sm:gap-5 pt-4 pb-10 sm:pb-14 max-w-5xl mx-auto">
-          {/* Card 1: Match Statuses (Green/Amber/Red strictly for match status) */}
-          <div className="relative rounded-2xl bg-pastel-lavender border border-border/70 p-4 shadow-sm flex flex-col justify-between min-h-[148px] transition-transform duration-200 sm:-rotate-3 lg:-rotate-6 lg:translate-y-4 hover:rotate-0 hover:-translate-y-1">
-            <span className="tape-strip" aria-hidden="true" />
-            <div className="space-y-1.5 pt-2">
-              <div className="inline-flex items-center gap-1.5 rounded-full bg-card/90 border border-match-exact/35 px-2 py-0.5 text-[11px] font-medium text-match-exact">
-                <span className="h-1.5 w-1.5 rounded-full bg-match-exact" />
-                Exact Match
-              </div>
-              <div className="inline-flex items-center gap-1.5 rounded-full bg-card/90 border border-match-tolerance/35 px-2 py-0.5 text-[11px] font-medium text-match-tolerance">
-                <span className="h-1.5 w-1.5 rounded-full bg-match-tolerance" />
-                Date ±1–3d
-              </div>
-              <div className="inline-flex items-center gap-1.5 rounded-full bg-card/90 border border-match-missing/35 px-2 py-0.5 text-[11px] font-medium text-match-missing">
-                <span className="h-1.5 w-1.5 rounded-full bg-match-missing" />
-                Missing
-              </div>
-            </div>
-            <p className="text-[11px] font-medium text-foreground/85 pt-3">Clear match statuses</p>
-          </div>
-
-          {/* Card 2: 12-Pass Pipeline */}
-          <div className="relative rounded-2xl bg-pastel-sand border border-border/70 p-4 shadow-sm flex flex-col justify-between min-h-[148px] transition-transform duration-200 sm:rotate-2 lg:-rotate-3 lg:translate-y-1 hover:rotate-0 hover:-translate-y-1">
-            <span className="tape-strip" aria-hidden="true" />
-            <div className="pt-2 space-y-1">
-              <div className="font-mono text-2xl font-bold text-foreground tracking-tight">12</div>
-              <p className="text-xs text-foreground/85 leading-snug">
-                Ordered rules check exact matches, timing, fees &amp; payouts
-              </p>
-            </div>
-            <p className="text-[11px] font-medium text-foreground/80 pt-3">Rule pipeline</p>
-          </div>
-
-          {/* Card 3: CSV Guard */}
-          <div className="relative rounded-2xl bg-pastel-sky border border-border/70 p-4 shadow-sm flex flex-col justify-between min-h-[148px] transition-transform duration-200 sm:-rotate-1 lg:-rotate-1 lg:-translate-y-1 hover:rotate-0 hover:-translate-y-1">
-            <span className="tape-strip" aria-hidden="true" />
-            <div className="pt-2 space-y-1">
-              <div className="font-mono text-2xl font-bold text-foreground tracking-tight">
-                8 cols
-              </div>
-              <p className="text-xs text-foreground/85 leading-snug">
-                Bank &amp; ledger CSVs verified in INR; duplicate files blocked
-              </p>
-            </div>
-            <p className="text-[11px] font-medium text-foreground/80 pt-3">CSV validation</p>
-          </div>
-
-          {/* Card 4: Local Benchmark */}
-          <div className="relative rounded-2xl bg-pastel-mist border border-border/70 p-4 shadow-sm flex flex-col justify-between min-h-[148px] transition-transform duration-200 sm:rotate-2 lg:rotate-1 lg:-translate-y-1 hover:rotate-0 hover:-translate-y-1">
-            <span className="tape-strip" aria-hidden="true" />
-            <div className="pt-2 space-y-1">
-              <div className="font-mono text-2xl font-bold text-foreground tracking-tight">
-                ~45s
-              </div>
-              <p className="text-xs text-foreground/85 leading-snug">
-                ~45s matching time for 100k rows in local testing (excludes file import)
-              </p>
-            </div>
-            <p className="text-[11px] font-medium text-foreground/80 pt-3">Matching speed</p>
-          </div>
-
-          {/* Card 5: Append-Only Audit */}
-          <div className="relative rounded-2xl bg-pastel-mauve border border-border/70 p-4 shadow-sm flex flex-col justify-between min-h-[148px] transition-transform duration-200 sm:-rotate-2 lg:rotate-3 lg:translate-y-1 hover:rotate-0 hover:-translate-y-1">
-            <span className="tape-strip" aria-hidden="true" />
-            <div className="pt-2 space-y-1">
-              <div className="font-mono text-2xl font-bold text-foreground tracking-tight">10</div>
-              <p className="text-xs text-foreground/85 leading-snug">
-                Audit event types logged permanently — never edited or deleted
-              </p>
-            </div>
-            <p className="text-[11px] font-medium text-foreground/80 pt-3">Audit trail</p>
-          </div>
-
-          {/* Card 6: Streamed CSV Export */}
-          <div className="relative rounded-2xl bg-pastel-lavender border border-border/70 p-4 shadow-sm flex flex-col justify-between min-h-[148px] transition-transform duration-200 sm:rotate-3 lg:rotate-6 lg:translate-y-4 hover:rotate-0 hover:-translate-y-1">
-            <span className="tape-strip" aria-hidden="true" />
-            <div className="pt-2 space-y-1">
-              <div className="font-mono text-2xl font-bold text-foreground tracking-tight">
-                ~500 ms
-              </div>
-              <p className="text-xs text-foreground/85 leading-snug">
-                Streamed CSV report download for 59,000 result rows
-              </p>
-            </div>
-            <p className="text-[11px] font-medium text-foreground/80 pt-3">CSV export</p>
-          </div>
-        </div>
-
+    <div className="space-y-14 sm:space-y-18 max-w-6xl mx-auto">
+      {/* Hero Section: Headline + Animated Matching Demo */}
+      <section className="relative home-hero-wash rounded-3xl pt-4 pb-8 sm:pt-8 sm:pb-12 px-2 sm:px-4 space-y-10 sm:space-y-12">
         {/* Centered Italic Serif Headline + CTA */}
         <div className="text-center max-w-2xl mx-auto space-y-5">
           <h1 className="font-serif italic text-4xl sm:text-5xl lg:text-[3.5rem] font-normal tracking-tight text-foreground leading-[1.08]">
@@ -123,13 +120,13 @@ export function GuestDashboardView({ onNavigate: _onNavigate }: GuestDashboardVi
                 aria-hidden="true"
                 viewBox="0 0 260 14"
                 fill="none"
-                className="w-full h-3 mt-0.5 text-accent"
+                className="w-full h-3 mt-0.5 text-ring"
                 preserveAspectRatio="none"
               >
                 <path
                   d="M3 10.5C68 3.5 190 2.5 257 9.5"
                   stroke="currentColor"
-                  strokeWidth="5"
+                  strokeWidth="4.5"
                   strokeLinecap="round"
                 />
               </svg>
@@ -153,6 +150,119 @@ export function GuestDashboardView({ onNavigate: _onNavigate }: GuestDashboardVi
             <p className="text-xs text-muted-foreground">
               Your workspace role is assigned automatically after sign in.
             </p>
+          </div>
+        </div>
+
+        {/* Animated Matching Demo */}
+        <div
+          aria-label="Sample bank and ledger matching demonstration"
+          className="max-w-5xl mx-auto rounded-2xl border border-border bg-card p-4 sm:p-6 shadow-sm space-y-4"
+        >
+          <div className="flex items-center justify-between gap-2 flex-wrap border-b border-border pb-3">
+            <div className="flex items-center gap-2">
+              <span className="text-xs font-semibold text-foreground">
+                12-Pass Deterministic Matching Preview
+              </span>
+              <span className="inline-flex items-center rounded-full border border-border bg-secondary px-2.5 py-0.5 text-[11px] font-medium text-muted-foreground">
+                Sample data
+              </span>
+            </div>
+            <div className="hidden md:grid grid-cols-[1fr_140px_1fr] w-full pt-2 text-[11px] font-mono uppercase tracking-wider text-muted-foreground">
+              <span>Bank Statement (4 rows)</span>
+              <span className="text-center">Rule Match</span>
+              <span className="text-right">Internal Ledger (4 rows)</span>
+            </div>
+          </div>
+
+          <div className="space-y-3">
+            {SAMPLE_PAIRS.map((pair) => {
+              const tone = getToneClasses(pair.tone);
+              const isMissing = pair.tone === "missing";
+              return (
+                <div
+                  key={pair.id}
+                  className="grid grid-cols-1 md:grid-cols-[1fr_140px_1fr] items-center gap-2.5 md:gap-3 p-3 md:p-0 rounded-xl md:rounded-none border md:border-0 border-border bg-background/60 md:bg-transparent"
+                >
+                  {/* Left: Bank Statement Row */}
+                  <div className="rounded-xl border border-border bg-background p-3 flex items-center justify-between gap-3">
+                    <div className="min-w-0">
+                      <div className="font-mono text-xs font-semibold text-foreground truncate">
+                        {pair.bankRef}
+                      </div>
+                      <div className="font-mono text-[11px] text-muted-foreground tabular-nums">
+                        {pair.bankDate}
+                      </div>
+                    </div>
+                    <div className="font-mono text-xs font-semibold text-foreground tabular-nums shrink-0">
+                      {pair.bankAmount}
+                    </div>
+                  </div>
+
+                  {/* Center: Animated Connection Line + Status Pill */}
+                  <div className="flex flex-col items-center justify-center gap-1 py-0.5">
+                    <svg
+                      aria-hidden="true"
+                      viewBox="0 0 140 16"
+                      className="hidden md:block w-full h-4 overflow-visible"
+                    >
+                      {isMissing ? (
+                        <line
+                          x1="4"
+                          y1="8"
+                          x2="136"
+                          y2="8"
+                          strokeWidth="2"
+                          strokeDasharray="4 4"
+                          className={tone.stroke}
+                        />
+                      ) : (
+                        <line
+                          x1="4"
+                          y1="8"
+                          x2="136"
+                          y2="8"
+                          strokeWidth="2"
+                          strokeLinecap="round"
+                          style={{ animationDelay: `${pair.delayMs}ms` }}
+                          className={`${tone.stroke} match-line-draw`}
+                        />
+                      )}
+                    </svg>
+                    <span
+                      className={`inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 text-[10px] font-medium whitespace-nowrap ${tone.pill}`}
+                    >
+                      <span className={`h-1.5 w-1.5 rounded-full shrink-0 ${tone.dot}`} />
+                      {pair.statusLabel}
+                    </span>
+                  </div>
+
+                  {/* Right: Internal Ledger Row */}
+                  <div
+                    className={`rounded-xl border p-3 flex items-center justify-between gap-3 ${
+                      isMissing
+                        ? "border-match-missing/35 bg-match-missing/5"
+                        : "border-border bg-background"
+                    }`}
+                  >
+                    <div className="min-w-0">
+                      <div
+                        className={`font-mono text-xs font-semibold truncate ${
+                          isMissing ? "text-match-missing font-sans" : "text-foreground"
+                        }`}
+                      >
+                        {pair.ledgerId}
+                      </div>
+                      <div className="font-mono text-[11px] text-muted-foreground tabular-nums">
+                        {pair.ledgerDate}
+                      </div>
+                    </div>
+                    <div className="font-mono text-xs font-semibold text-foreground tabular-nums shrink-0">
+                      {pair.ledgerAmount}
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
           </div>
         </div>
       </section>

@@ -6,7 +6,7 @@ import {
   getReconciliationRunApi,
   downloadReportCsvApi,
 } from "@/lib/api";
-import { formatIndianNumber } from "@/lib/utils";
+import { formatDateTimeWithYear, formatIndianNumber } from "@/lib/utils";
 import type { ReconciliationRunDto } from "@/lib/types";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -225,7 +225,9 @@ export function RunsView({
               </div>
               <div>
                 <h2 className="text-sm font-semibold text-foreground">Trigger Multi-Pass Matching Run</h2>
-                <span className="text-[11px] text-muted-foreground">Sequential deterministic rules pipeline</span>
+                <span className="text-[11px] text-muted-foreground">
+                  Find Bank and Internal Import IDs on the File Imports page after uploading your CSVs (or use &ldquo;Continue to matching&rdquo; there to fill both automatically).
+                </span>
               </div>
             </div>
           </div>
@@ -279,7 +281,7 @@ export function RunsView({
                 ) : activeRun?.status === "RUNNING" ? (
                   <>
                     <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                    <span>Matching #{formatIndianNumber(activeRun.id)}…</span>
+                    <span>Matching #{activeRun.id}…</span>
                   </>
                 ) : (
                   <>
@@ -317,10 +319,10 @@ export function RunsView({
                 )}
                 <span>
                   {activeRun.status === "RUNNING"
-                    ? `Run #${formatIndianNumber(activeRun.id)} is matching ${bankImportId ? `Bank #${bankImportId}` : ""} + ${internalImportId ? `Internal #${internalImportId}` : ""}… Results update automatically.`
+                    ? `Run #${activeRun.id} is matching ${bankImportId ? `Bank #${bankImportId}` : ""} + ${internalImportId ? `Internal #${internalImportId}` : ""}… Results update automatically.`
                     : activeRun.status === "COMPLETED"
-                      ? `Run #${formatIndianNumber(activeRun.id)} completed successfully.`
-                      : `Run #${formatIndianNumber(activeRun.id)} failed. Check logs or try again.`}
+                      ? `Run #${activeRun.id} completed successfully.`
+                      : `Run #${activeRun.id} failed. Check logs or try again.`}
                 </span>
               </div>
               {activeRun.status === "COMPLETED" && (
@@ -377,11 +379,11 @@ export function RunsView({
                   {runs.map((run) => (
                     <tr key={run.id} className="hover:bg-secondary/40 transition-colors">
                       <td className="py-3 px-3 font-semibold text-foreground tabular-nums">
-                        #{formatIndianNumber(run.id)}
+                        #{run.id}
                       </td>
                       <td className="py-3 px-3 text-muted-foreground">
-                        Bank <span className="text-foreground font-medium">#{formatIndianNumber(run.bankImportId)}</span> + Internal{" "}
-                        <span className="text-foreground font-medium">#{formatIndianNumber(run.internalImportId)}</span>
+                        Bank <span className="text-foreground font-medium">#{run.bankImportId}</span> + Internal{" "}
+                        <span className="text-foreground font-medium">#{run.internalImportId}</span>
                       </td>
                       <td className="py-3 px-3 font-sans">
                         {run.status === "COMPLETED" ? (
@@ -401,23 +403,11 @@ export function RunsView({
                           </span>
                         )}
                       </td>
-                      <td className="py-3 px-3 text-muted-foreground tabular-nums text-[11px]">
-                        {new Date(run.startedAt).toLocaleString("en-IN", {
-                          month: "short",
-                          day: "2-digit",
-                          hour: "2-digit",
-                          minute: "2-digit",
-                        })}
+                      <td className="py-3 px-3 text-muted-foreground tabular-nums text-[11px] whitespace-nowrap">
+                        {formatDateTimeWithYear(run.startedAt)}
                       </td>
-                      <td className="py-3 px-3 text-muted-foreground tabular-nums text-[11px]">
-                        {run.completedAt
-                          ? new Date(run.completedAt).toLocaleString("en-IN", {
-                            month: "short",
-                            day: "2-digit",
-                            hour: "2-digit",
-                            minute: "2-digit",
-                          })
-                          : "—"}
+                      <td className="py-3 px-3 text-muted-foreground tabular-nums text-[11px] whitespace-nowrap">
+                        {formatDateTimeWithYear(run.completedAt)}
                       </td>
                       <td className="py-3 px-3 text-right">
                         <div className="flex items-center justify-end gap-1.5">
@@ -465,6 +455,8 @@ export function RunsView({
                   size="sm"
                   disabled={page === 0 || runsLoading}
                   onClick={() => void loadRuns(page - 1)}
+                  title="Previous page"
+                  aria-label="Previous page"
                   className="h-7 w-7 p-0 bg-card text-foreground"
                 >
                   <ChevronLeft className="h-3.5 w-3.5" />
@@ -474,6 +466,8 @@ export function RunsView({
                   size="sm"
                   disabled={page >= totalPages - 1 || runsLoading}
                   onClick={() => void loadRuns(page + 1)}
+                  title="Next page"
+                  aria-label="Next page"
                   className="h-7 w-7 p-0 bg-card text-foreground"
                 >
                   <ChevronRight className="h-3.5 w-3.5" />

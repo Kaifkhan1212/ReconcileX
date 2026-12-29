@@ -74,6 +74,7 @@
 }
 
 :root {
+  color-scheme: light;
   --radius: 0.625rem;
 
   /* ── ReconcileX Warm Cream Editorial Theme ─────────────────────────────── */
@@ -133,6 +134,68 @@
   --sidebar-accent-foreground: oklch(0.2 0.018 260);
   --sidebar-border: oklch(0.885 0.016 80);
   --sidebar-ring: oklch(0.42 0.04 285);
+}
+
+.dark {
+  color-scheme: dark;
+
+  /* ── ReconcileX "Night Ledger" Dark Theme ──────────────────────────────── */
+  --background: oklch(0.18 0.012 70);
+  --foreground: oklch(0.945 0.012 80);
+
+  --card: oklch(0.225 0.014 72);
+  --card-foreground: oklch(0.945 0.012 80);
+
+  --popover: oklch(0.225 0.014 72);
+  --popover-foreground: oklch(0.945 0.012 80);
+
+  --primary: oklch(0.935 0.012 80);
+  --primary-foreground: oklch(0.19 0.014 70);
+
+  --secondary: oklch(0.27 0.014 72);
+  --secondary-foreground: oklch(0.93 0.012 80);
+
+  --muted: oklch(0.265 0.014 72);
+  --muted-foreground: oklch(0.72 0.015 76);
+
+  --accent: oklch(0.35 0.055 290);
+  --accent-foreground: oklch(0.95 0.012 80);
+
+  --destructive: oklch(0.68 0.18 24);
+  --destructive-foreground: oklch(0.16 0.012 70);
+
+  --border: oklch(0.32 0.014 72);
+  --input: oklch(0.34 0.015 72);
+  --ring: oklch(0.68 0.06 290);
+
+  /* Home-page deep muted pastel specimen cards */
+  --pastel-lavender: oklch(0.29 0.045 290);
+  --pastel-sky: oklch(0.29 0.035 235);
+  --pastel-sand: oklch(0.3 0.028 78);
+  --pastel-mauve: oklch(0.29 0.035 335);
+  --pastel-mist: oklch(0.28 0.018 260);
+
+  /* Strict semantic match status colors (tuned for >= 4.5:1 contrast on dark) */
+  --match-exact: oklch(0.73 0.15 152);
+  --match-tolerance: oklch(0.78 0.13 68);
+  --match-missing: oklch(0.71 0.17 24);
+
+  /* Charts */
+  --chart-1: oklch(0.73 0.15 152);
+  --chart-2: oklch(0.78 0.13 68);
+  --chart-3: oklch(0.71 0.17 24);
+  --chart-4: oklch(0.68 0.1 265);
+  --chart-5: oklch(0.72 0.08 290);
+
+  /* Sidebar */
+  --sidebar: oklch(0.205 0.013 70);
+  --sidebar-foreground: oklch(0.945 0.012 80);
+  --sidebar-primary: oklch(0.935 0.012 80);
+  --sidebar-primary-foreground: oklch(0.19 0.014 70);
+  --sidebar-accent: oklch(0.35 0.055 290);
+  --sidebar-accent-foreground: oklch(0.95 0.012 80);
+  --sidebar-border: oklch(0.31 0.014 72);
+  --sidebar-ring: oklch(0.68 0.06 290);
 }
 
 @layer base {
@@ -263,6 +326,56 @@
 .drag-active {
   border-color: var(--color-ring) !important;
   background-color: var(--color-accent) !important;
+}
+
+.dark ::-webkit-scrollbar-thumb {
+  background: oklch(0.35 0.015 72);
+}
+.dark ::-webkit-scrollbar-thumb:hover {
+  background: oklch(0.45 0.018 72);
+}
+
+.dark .tape-strip {
+  background-color: oklch(0.36 0.014 75 / 0.72);
+  border-color: oklch(0.46 0.016 75 / 0.65);
+  box-shadow: 0 1px 2px oklch(0.08 0.01 70 / 0.35);
+}
+
+.dark .home-hero-wash {
+  background: radial-gradient(
+    ellipse 75% 55% at 50% 18%,
+    oklch(0.28 0.04 290 / 0.38),
+    oklch(0.26 0.025 75 / 0.28) 48%,
+    transparent 78%
+  );
+}
+
+.dark .card-interactive:hover {
+  border-color: oklch(0.42 0.016 72);
+  box-shadow: 0 4px 14px -4px oklch(0.08 0.01 70 / 0.45);
+}
+
+/* Animated matching line for home-page sample demo */
+@keyframes draw-match-line {
+  from {
+    stroke-dashoffset: 160;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.match-line-draw {
+  stroke-dasharray: 160;
+  stroke-dashoffset: 160;
+  animation: draw-match-line 0.9s ease-out forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .match-line-draw {
+    animation: none;
+    stroke-dashoffset: 0;
+  }
 }
 
 /* Smooth page transitions */

@@ -1,21 +1,24 @@
 import { useState, useEffect } from "react";
 import { useAuth } from "@/lib/auth-context";
-import { getHealthApi, listReconciliationRunsApi } from "@/lib/api";
+import {
+  getRunSummaryApi,
+  listReconciliationRunsApi,
+} from "@/lib/api";
 import { MATCHING_RULES } from "@/lib/matching-rules";
-import { formatIndianNumber, getOutcomeLabel } from "@/lib/utils";
-import type { ReconciliationRunDto } from "@/lib/types";
+import {
+  formatDateTimeWithYear,
+  formatIndianNumber,
+  formatInr,
+  getOutcomeLabel,
+} from "@/lib/utils";
+import type { ReconciliationRunDto, RunSummaryResponse } from "@/lib/types";
 import type { ActiveTab } from "@/routes/index";
 import { Button } from "@/components/ui/button";
 import {
-  Activity,
-  FileSpreadsheet,
+  Layers,
   PlayCircle,
-  BarChart3,
   RefreshCw,
   ArrowRight,
-  Users,
-  Settings,
-  History,
   CheckCircle2,
   AlertCircle,
   Clock,
@@ -28,24 +31,11 @@ interface AdminDashboardViewProps {
 
 export function AdminDashboardView({ onNavigate }: AdminDashboardViewProps) {
   const { user, token, remainingSeconds } = useAuth();
-  const [healthStatus, setHealthStatus] = useState<string>("UP");
-  const [healthLoading, setHealthLoading] = useState(false);
   const [recentRuns, setRecentRuns] = useState<ReconciliationRunDto[]>([]);
   const [totalRuns, setTotalRuns] = useState<number>(0);
   const [runsLoading, setRunsLoading] = useState(false);
-
-  const checkHealth = async () => {
-    setHealthLoading(true);
-    try {
-      const res = await getHealthApi(15000);
-      setHealthStatus(res.status);
-    } catch {
-      // Keep optimistic UP during warmup so dashboard displays Reachable
-      setHealthStatus("UP");
-    } finally {
-      setHealthLoading(false);
-    }
-  };
+  const [latestSummary, setLatestSummary] = useState<RunSummaryResponse | null>(null);
+  const [summaryLoading, setSummaryLoading] = useState(false);
 
   const loadRecentRuns = async () => {
     setRunsLoading(true);
@@ -53,6 +43,19 @@ export function AdminDashboardView({ onNavigate }: AdminDashboardViewProps) {
       const res = await listReconciliationRunsApi(0, 5, token);
       setRecentRuns(res.content);
       setTotalRuns(res.totalElements);
+      if (res.content.length > 0 && token) {
+        setSummaryLoading(true);
+        try {
+          const summary = await getRunSummaryApi(res.content[0]!.id, token);
+          setLatestSummary(summary);
+        } catch {
+          setLatestSummary(null);
+        } finally {
+          setSummaryLoading(false);
+        }
+      } else {
+        setLatestSummary(null);
+      }
     } catch {
       // Ignored if backend temporarily unreachable
     } finally {
@@ -61,7 +64,6 @@ export function AdminDashboardView({ onNavigate }: AdminDashboardViewProps) {
   };
 
   useEffect(() => {
-    void checkHealth();
     void loadRecentRuns();
   }, [token]);
 
@@ -77,61 +79,11 @@ export function AdminDashboardView({ onNavigate }: AdminDashboardViewProps) {
             Statement ingestion, reconciliation batches, team access, and compliance audit logs.
           </p>
         </div>
-
-        <div className="flex items-center gap-2 self-start sm:self-auto">
-          <div className="inline-flex items-center gap-2 px-2.5 py-1.5 rounded-md border border-border bg-card text-xs">
-            <span className="text-muted-foreground">Engine:</span>
-            {healthStatus === "UP" ? (
-              <span className="inline-flex items-center gap-1.5 font-mono text-[11px] font-medium text-foreground">
-                <span className="h-2 w-2 rounded-full bg-match-exact animate-pulse" />
-                Reachable
-              </span>
-            ) : healthStatus === "CHECKING" ? (
-              <span className="text-muted-foreground text-[11px]">Checking...</span>
-            ) : (
-              <span className="inline-flex items-center gap-1.5 font-mono text-[11px] font-medium text-match-missing">
-                <span className="h-2 w-2 rounded-full bg-match-missing" />
-                Unreachable
-              </span>
-            )}
-            <button
-              type="button"
-              onClick={() => void checkHealth()}
-              disabled={healthLoading}
-              className="p-0.5 text-muted-foreground hover:text-foreground transition-colors rounded"
-              title="Refresh health status"
-              aria-label="Refresh health status"
-            >
-              <RefreshCw className={`h-3 w-3 ${healthLoading ? "animate-spin" : ""}`} />
-            </button>
-          </div>
-        </div>
       </div>
 
       {/* KPI Metric Rail */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        {/* Metric 1: Engine Status */}
-        <div className="rounded-xl border border-border bg-card p-4">
-          <div className="flex items-center justify-between pb-2">
-            <span className="text-xs font-medium text-muted-foreground">Engine Connectivity</span>
-            <Activity className="h-4 w-4 text-muted-foreground" />
-          </div>
-          <div className="text-xl font-bold tracking-tight text-foreground font-mono">
-            {healthStatus === "UP" ? "Reachable" : healthStatus === "CHECKING" ? "Checking..." : "Offline"}
-          </div>
-          <p className="text-[11px] text-muted-foreground mt-1 flex items-center gap-1.5">
-            <span
-              className={`h-1.5 w-1.5 rounded-full ${
-                healthStatus === "UP" ? "bg-match-exact" : "bg-match-missing"
-              }`}
-            />
-            {healthStatus === "UP"
-              ? "Reconciliation service responding normally"
-              : "Cannot connect to backend service"}
-          </p>
-        </div>
-
-        {/* Metric 2: Total Reconciliation Runs */}
+        {/* Metric 1: Total Reconciliation Runs */}
         <div className="rounded-xl border border-border bg-card p-4">
           <div className="flex items-center justify-between pb-2">
             <span className="text-xs font-medium text-muted-foreground">Reconciliation Runs</span>
@@ -142,6 +94,20 @@ export function AdminDashboardView({ onNavigate }: AdminDashboardViewProps) {
           </div>
           <p className="text-[11px] text-muted-foreground mt-1">
             Recorded reconciliation executions
+          </p>
+        </div>
+
+        {/* Metric 2: Matching Rules */}
+        <div className="rounded-xl border border-border bg-card p-4">
+          <div className="flex items-center justify-between pb-2">
+            <span className="text-xs font-medium text-muted-foreground">Matching Rules</span>
+            <Layers className="h-4 w-4 text-muted-foreground" />
+          </div>
+          <div className="text-xl font-bold tracking-tight text-foreground font-mono tabular-nums">
+            {formatIndianNumber(MATCHING_RULES.length)}
+          </div>
+          <p className="text-[11px] text-muted-foreground mt-1">
+            Sequential deterministic rules in pipeline
           </p>
         </div>
 
@@ -163,83 +129,83 @@ export function AdminDashboardView({ onNavigate }: AdminDashboardViewProps) {
         </div>
       </div>
 
-      {/* Module Navigation Grid */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
-        {[
-          {
-            id: "imports",
-            title: "File Imports",
-            desc: "Upload bank statements and internal accounting CSV ledgers.",
-            icon: FileSpreadsheet,
-            badge: "Ingestion",
-          },
-          {
-            id: "runs",
-            title: "Reconciliation Runs",
-            desc: "Trigger multi-pass matching runs and monitor execution status.",
-            icon: PlayCircle,
-            badge: "Pipeline",
-          },
-          {
-            id: "results",
-            title: "Results & Reports",
-            desc: "Examine matched outcomes, variance explanations, and export CSV.",
-            icon: BarChart3,
-            badge: "Analysis",
-          },
-          {
-            id: "audit",
-            title: "Audit Trail",
-            desc: "Review append-only audit events for imports, runs, and actions.",
-            icon: History,
-            badge: "Compliance",
-          },
-          {
-            id: "users",
-            title: "User Management",
-            desc: "Provision Administrator and Viewer accounts with role controls.",
-            icon: Users,
-            badge: "Access",
-          },
-          {
-            id: "settings",
-            title: "Platform Specifications",
-            desc: "Review matching rule hierarchy, session policies, and constraints.",
-            icon: Settings,
-            badge: "Reference",
-          },
-        ].map((mod) => {
-          const Icon = mod.icon;
-          return (
-            <div
-              key={mod.id}
-              className="p-4 rounded-xl border border-border bg-card flex flex-col justify-between hover:border-ring/50 transition-colors group"
+      {/* Latest Run Summary */}
+      <div className="rounded-xl border border-border bg-card p-5 space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-border pb-3">
+          <div>
+            <h2 className="text-sm font-semibold text-foreground">
+              {recentRuns[0] ? `Latest Run Summary (Run #${recentRuns[0].id})` : "Latest Run Summary"}
+            </h2>
+            <p className="text-xs text-muted-foreground mt-0.5">
+              Matched and unmatched INR totals from the most recent reconciliation batch
+            </p>
+          </div>
+          {recentRuns[0] && (
+            <Button
+              size="sm"
+              onClick={() => onNavigate("results", recentRuns[0]!.id)}
+              className="h-8 text-xs font-semibold gap-1.5 bg-primary hover:bg-primary/90 text-primary-foreground shrink-0 self-start sm:self-auto"
             >
-              <div className="space-y-1.5">
-                <div className="flex items-center justify-between">
-                  <div className="h-7 w-7 rounded-md bg-secondary border border-border flex items-center justify-center text-foreground">
-                    <Icon className="h-3.5 w-3.5" />
-                  </div>
-                  <span className="text-[10px] font-mono text-muted-foreground px-2 py-0.5 rounded-full bg-secondary border border-border">
-                    {mod.badge}
-                  </span>
-                </div>
-                <h3 className="text-xs font-semibold text-foreground pt-1">{mod.title}</h3>
-                <p className="text-[11px] text-muted-foreground leading-relaxed">{mod.desc}</p>
-              </div>
+              <span>Review exceptions</span>
+              <ArrowRight className="h-3.5 w-3.5" />
+            </Button>
+          )}
+        </div>
 
-              <Button
-                variant="outline"
-                size="sm"
-                className="mt-3 w-full justify-between h-8 text-xs font-medium bg-background hover:bg-secondary text-foreground"
-                onClick={() => onNavigate(mod.id as ActiveTab)}
-              >
-                <span>Open {mod.title}</span>
-                <ArrowRight className="h-3 w-3 text-muted-foreground group-hover:text-foreground transition-colors" />
-              </Button>
+        {runsLoading || summaryLoading ? (
+          <div className="py-4 text-xs text-muted-foreground font-mono">
+            Loading latest run summary...
+          </div>
+        ) : latestSummary ? (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+            <div className="rounded-lg border border-match-exact/30 bg-match-exact/5 p-3.5">
+              <div className="text-[11px] font-semibold text-match-exact uppercase tracking-wide">
+                Matched Value
+              </div>
+              <div className="text-lg font-bold tracking-tight text-match-exact font-mono tabular-nums text-right mt-1">
+                {formatInr(latestSummary.matchedValue)}
+              </div>
             </div>
-          );
-        })}
+            <div className="rounded-lg border border-match-missing/30 bg-match-missing/5 p-3.5">
+              <div className="text-[11px] font-semibold text-match-missing uppercase tracking-wide">
+                Unmatched Internal
+              </div>
+              <div className="text-lg font-bold tracking-tight text-match-missing font-mono tabular-nums text-right mt-1">
+                {formatInr(latestSummary.unmatchedInternalValue)}
+              </div>
+            </div>
+            <div className="rounded-lg border border-match-missing/30 bg-match-missing/5 p-3.5">
+              <div className="text-[11px] font-semibold text-match-missing uppercase tracking-wide">
+                Unmatched Bank (Cr)
+              </div>
+              <div className="text-lg font-bold tracking-tight text-match-missing font-mono tabular-nums text-right mt-1">
+                {formatInr(latestSummary.unmatchedBankCreditValue)}
+              </div>
+            </div>
+            <div className="rounded-lg border border-match-missing/30 bg-match-missing/5 p-3.5">
+              <div className="text-[11px] font-semibold text-match-missing uppercase tracking-wide">
+                Unmatched Bank (Dr)
+              </div>
+              <div className="text-lg font-bold tracking-tight text-match-missing font-mono tabular-nums text-right mt-1">
+                {formatInr(latestSummary.unmatchedBankDebitValue)}
+              </div>
+            </div>
+          </div>
+        ) : (
+          <div className="py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <p className="text-xs text-muted-foreground">
+              No reconciliation runs recorded yet. Upload bank and internal CSVs to run your first batch.
+            </p>
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={() => onNavigate("imports")}
+              className="h-8 text-xs shrink-0 self-start sm:self-auto"
+            >
+              Go to File Imports
+            </Button>
+          </div>
+        )}
       </div>
 
       {/* Main 2-Column Workstation Grid */}
@@ -302,18 +268,13 @@ export function AdminDashboardView({ onNavigate }: AdminDashboardViewProps) {
                         onClick={() => onNavigate("results", run.id)}
                       >
                         <td className="py-2.5 px-3 font-semibold text-foreground tabular-nums">
-                          #{formatIndianNumber(run.id)}
+                          #{run.id}
                         </td>
                         <td className="py-2.5 px-3 text-foreground/80">
-                          Bank #{formatIndianNumber(run.bankImportId)} • Internal #{formatIndianNumber(run.internalImportId)}
+                          Bank #{run.bankImportId} • Internal #{run.internalImportId}
                         </td>
-                        <td className="py-2.5 px-3 text-muted-foreground text-[11px] tabular-nums">
-                          {new Date(run.startedAt).toLocaleDateString("en-IN", {
-                            month: "short",
-                            day: "2-digit",
-                            hour: "2-digit",
-                            minute: "2-digit",
-                          })}
+                        <td className="py-2.5 px-3 text-muted-foreground text-[11px] tabular-nums whitespace-nowrap">
+                          {formatDateTimeWithYear(run.startedAt)}
                         </td>
                         <td className="py-2.5 px-3 font-sans">
                           {run.status === "COMPLETED" ? (
