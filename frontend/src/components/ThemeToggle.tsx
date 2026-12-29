@@ -17,21 +17,6 @@ export function ThemeToggle({ className = "" }: { className?: string }) {
 
   useEffect(() => {
     setTheme(readActiveTheme());
-
-    const mediaQuery = window.matchMedia("(prefers-color-scheme: dark)");
-    const handleSystemChange = (event: MediaQueryListEvent) => {
-      try {
-        if (localStorage.getItem(THEME_STORAGE_KEY)) return;
-      } catch {
-        // Ignore storage access errors
-      }
-      const next: ThemeMode = event.matches ? "dark" : "light";
-      document.documentElement.classList.toggle("dark", next === "dark");
-      setTheme(next);
-    };
-
-    mediaQuery.addEventListener("change", handleSystemChange);
-    return () => mediaQuery.removeEventListener("change", handleSystemChange);
   }, []);
 
   const toggleTheme = () => {
