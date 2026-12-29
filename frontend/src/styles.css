@@ -5,20 +5,17 @@
 @custom-variant dark (&:is(.dark *));
 
 /*
- * Design system definition.
+ * ReconcileX Design System Tokens
  *
- * The @theme inline block maps CSS custom properties to Tailwind utility
- * classes (e.g. --color-primary -> bg-primary, text-primary).
- *
- * The :root and .dark blocks define the actual color values using oklch.
- * All colors MUST use oklch format.
- *
- * To add a new semantic color:
- * 1. Add the variable to :root (light value) and .dark (dark value)
- * 2. Register it in @theme inline as --color-<name>: var(--<name>)
+ * Maps CSS custom properties to Tailwind v4 utility classes via @theme inline.
+ * All color values use oklch format.
  */
 
 @theme inline {
+  --font-sans: "Public Sans", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-serif: "Instrument Serif", Georgia, "Times New Roman", serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
@@ -26,6 +23,7 @@
   --radius-2xl: calc(var(--radius) + 8px);
   --radius-3xl: calc(var(--radius) + 12px);
   --radius-4xl: calc(var(--radius) + 16px);
+
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -46,11 +44,25 @@
   --color-input: var(--input);
   --color-ring: var(--ring);
   --color-ring-offset-background: var(--background);
+
+  /* Home-page pastel card surfaces (non-status only) */
+  --color-pastel-lavender: var(--pastel-lavender);
+  --color-pastel-sky: var(--pastel-sky);
+  --color-pastel-sand: var(--pastel-sand);
+  --color-pastel-mauve: var(--pastel-mauve);
+  --color-pastel-mist: var(--pastel-mist);
+
+  /* Match status tokens (reserved exclusively for match status) */
+  --color-match-exact: var(--match-exact);
+  --color-match-tolerance: var(--match-tolerance);
+  --color-match-missing: var(--match-missing);
+
   --color-chart-1: var(--chart-1);
   --color-chart-2: var(--chart-2);
   --color-chart-3: var(--chart-3);
   --color-chart-4: var(--chart-4);
   --color-chart-5: var(--chart-5);
+
   --color-sidebar: var(--sidebar);
   --color-sidebar-foreground: var(--sidebar-foreground);
   --color-sidebar-primary: var(--sidebar-primary);
@@ -62,98 +74,65 @@
 }
 
 :root {
-  --radius: 0.5rem;
+  --radius: 0.625rem;
 
-  /* ── ReconcileX Dark Navy Theme ─────────────────────────────────────────── */
-  /* Deep navy canvas: #07090e */
-  --background: oklch(0.085 0.025 264);
-  /* Soft white foreground */
-  --foreground: oklch(0.96 0.005 250);
+  /* ── ReconcileX Warm Cream Editorial Theme ─────────────────────────────── */
+  --background: oklch(0.975 0.012 80);
+  --foreground: oklch(0.2 0.018 260);
 
-  /* Card surface: #0e1422 — slightly lighter than canvas */
-  --card: oklch(0.115 0.03 258);
-  --card-foreground: oklch(0.96 0.005 250);
+  --card: oklch(0.992 0.006 80);
+  --card-foreground: oklch(0.2 0.018 260);
 
-  /* Popover same as card */
-  --popover: oklch(0.115 0.03 258);
-  --popover-foreground: oklch(0.96 0.005 250);
+  --popover: oklch(0.992 0.006 80);
+  --popover-foreground: oklch(0.2 0.018 260);
 
-  /* Primary: slate-100 on dark */
-  --primary: oklch(0.93 0.008 250);
-  --primary-foreground: oklch(0.115 0.03 258);
+  --primary: oklch(0.22 0.02 260);
+  --primary-foreground: oklch(0.98 0.008 80);
 
-  /* Secondary: #1a2233 — elevated surface */
-  --secondary: oklch(0.175 0.035 258);
-  --secondary-foreground: oklch(0.82 0.012 250);
+  --secondary: oklch(0.945 0.014 80);
+  --secondary-foreground: oklch(0.24 0.02 260);
 
-  /* Muted: #1e2638 */
-  --muted: oklch(0.19 0.038 258);
-  --muted-foreground: oklch(0.62 0.02 255);
+  --muted: oklch(0.94 0.014 80);
+  --muted-foreground: oklch(0.47 0.02 258);
 
-  /* Accent same as secondary */
-  --accent: oklch(0.175 0.035 258);
-  --accent-foreground: oklch(0.93 0.008 250);
+  --accent: oklch(0.915 0.048 290);
+  --accent-foreground: oklch(0.22 0.02 260);
 
-  /* Destructive: rose-500 */
-  --destructive: oklch(0.637 0.237 25.4);
-  --destructive-foreground: oklch(0.96 0.005 250);
+  --destructive: oklch(0.48 0.19 24);
+  --destructive-foreground: oklch(0.985 0.005 80);
 
-  /* Border: #1e2638 */
-  --border: oklch(0.22 0.04 258);
-  --input: oklch(0.22 0.04 258);
-  --ring: oklch(0.45 0.04 258);
+  --border: oklch(0.885 0.016 80);
+  --input: oklch(0.87 0.016 80);
+  --ring: oklch(0.42 0.04 285);
+
+  /* Home-page pastel specimen cards */
+  --pastel-lavender: oklch(0.915 0.048 290);
+  --pastel-sky: oklch(0.925 0.036 235);
+  --pastel-sand: oklch(0.935 0.028 78);
+  --pastel-mauve: oklch(0.92 0.032 335);
+  --pastel-mist: oklch(0.93 0.018 260);
+
+  /* Strict semantic match status colors (tuned for >= 4.5:1 text contrast on cream/white) */
+  --match-exact: oklch(0.44 0.15 152);
+  --match-tolerance: oklch(0.48 0.14 65);
+  --match-missing: oklch(0.48 0.19 24);
 
   /* Charts */
-  --chart-1: oklch(0.646 0.222 41.116);
-  --chart-2: oklch(0.6 0.118 184.704);
-  --chart-3: oklch(0.398 0.07 227.392);
-  --chart-4: oklch(0.828 0.189 84.429);
-  --chart-5: oklch(0.769 0.188 70.08);
+  --chart-1: oklch(0.55 0.17 152);
+  --chart-2: oklch(0.68 0.17 68);
+  --chart-3: oklch(0.55 0.21 24);
+  --chart-4: oklch(0.52 0.12 265);
+  --chart-5: oklch(0.62 0.08 290);
 
-  /* Sidebar (matches Sidebar.tsx hardcoded #07090e palette) */
-  --sidebar: oklch(0.085 0.025 264);
-  --sidebar-foreground: oklch(0.96 0.005 250);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.96 0.005 250);
-  --sidebar-accent: oklch(0.175 0.035 258);
-  --sidebar-accent-foreground: oklch(0.96 0.005 250);
-  --sidebar-border: oklch(0.22 0.04 258);
-  --sidebar-ring: oklch(0.45 0.04 258);
-}
-
-.dark {
-  --background: oklch(0.129 0.042 264.695);
-  --foreground: oklch(0.984 0.003 247.858);
-  --card: oklch(0.208 0.042 265.755);
-  --card-foreground: oklch(0.984 0.003 247.858);
-  --popover: oklch(0.208 0.042 265.755);
-  --popover-foreground: oklch(0.984 0.003 247.858);
-  --primary: oklch(0.929 0.013 255.508);
-  --primary-foreground: oklch(0.208 0.042 265.755);
-  --secondary: oklch(0.279 0.041 260.031);
-  --secondary-foreground: oklch(0.984 0.003 247.858);
-  --muted: oklch(0.279 0.041 260.031);
-  --muted-foreground: oklch(0.704 0.04 256.788);
-  --accent: oklch(0.279 0.041 260.031);
-  --accent-foreground: oklch(0.984 0.003 247.858);
-  --destructive: oklch(0.704 0.191 22.216);
-  --destructive-foreground: oklch(0.984 0.003 247.858);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.551 0.027 264.364);
-  --chart-1: oklch(0.488 0.243 264.376);
-  --chart-2: oklch(0.696 0.17 162.48);
-  --chart-3: oklch(0.769 0.188 70.08);
-  --chart-4: oklch(0.627 0.265 303.9);
-  --chart-5: oklch(0.645 0.246 16.439);
-  --sidebar: oklch(0.208 0.042 265.755);
-  --sidebar-foreground: oklch(0.984 0.003 247.858);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.984 0.003 247.858);
-  --sidebar-accent: oklch(0.279 0.041 260.031);
-  --sidebar-accent-foreground: oklch(0.984 0.003 247.858);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.551 0.027 264.364);
+  /* Sidebar */
+  --sidebar: oklch(0.962 0.013 80);
+  --sidebar-foreground: oklch(0.2 0.018 260);
+  --sidebar-primary: oklch(0.22 0.02 260);
+  --sidebar-primary-foreground: oklch(0.98 0.008 80);
+  --sidebar-accent: oklch(0.915 0.048 290);
+  --sidebar-accent-foreground: oklch(0.2 0.018 260);
+  --sidebar-border: oklch(0.885 0.016 80);
+  --sidebar-ring: oklch(0.42 0.04 285);
 }
 
 @layer base {
@@ -165,48 +144,87 @@
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
+    font-family: var(--font-sans);
   }
 
   body {
     background-color: var(--color-background);
     color: var(--color-foreground);
-    font-feature-settings: "kern" 1, "liga" 1, "calt" 1;
+    font-feature-settings:
+      "kern" 1,
+      "liga" 1,
+      "calt" 1;
+    caret-color: var(--color-primary);
+  }
+
+  ::selection {
+    background-color: var(--pastel-lavender);
+    color: var(--foreground);
   }
 
   /* Tabular number rendering for all monospace financial figures */
-  .font-mono, [class*="tabular"] {
-    font-feature-settings: "tnum" 1, "kern" 0;
+  .font-mono,
+  [class*="tabular"] {
+    font-feature-settings:
+      "tnum" 1,
+      "kern" 0;
   }
 
-  /* Premium scrollbar */
+  /* Subtle warm scrollbar */
   ::-webkit-scrollbar {
-    width: 5px;
-    height: 5px;
+    width: 6px;
+    height: 6px;
   }
   ::-webkit-scrollbar-track {
     background: transparent;
   }
   ::-webkit-scrollbar-thumb {
-    background: oklch(0.26 0.04 258);
+    background: oklch(0.8 0.016 80);
     border-radius: 99px;
   }
   ::-webkit-scrollbar-thumb:hover {
-    background: oklch(0.32 0.04 258);
+    background: oklch(0.68 0.02 80);
   }
 
-  /* Input focus rings — refined */
-  input:focus-visible, textarea:focus-visible, select:focus-visible {
+  /* Input focus rings */
+  input:focus-visible,
+  textarea:focus-visible,
+  select:focus-visible {
     outline: none;
-    box-shadow: 0 0 0 2px oklch(0.488 0.243 264.376 / 0.35);
+    box-shadow: 0 0 0 2px oklch(0.42 0.04 285 / 0.28);
   }
 
-  /* Table styling defaults */
   table {
     border-collapse: collapse;
   }
 }
 
-/* ── Premium Fintech Utility Classes ─────────────────────────────────────── */
+/* ── ReconcileX Editorial & Workspace Utilities ──────────────────────────── */
+
+/* Translucent masking-tape strip for home-page specimen cards only */
+.tape-strip {
+  position: absolute;
+  top: -0.625rem;
+  left: 50%;
+  width: 3.5rem;
+  height: 1.25rem;
+  transform: translateX(-50%) rotate(-1.5deg);
+  background-color: oklch(0.99 0.008 80 / 0.78);
+  border: 1px solid oklch(0.84 0.016 80 / 0.75);
+  box-shadow: 0 1px 2px oklch(0.2 0.018 260 / 0.08);
+  border-radius: 2px;
+  pointer-events: none;
+}
+
+/* Soft ambient glow behind the home-page hero showcase */
+.home-hero-wash {
+  background: radial-gradient(
+    ellipse 75% 55% at 50% 18%,
+    oklch(0.93 0.036 290 / 0.45),
+    oklch(0.945 0.024 78 / 0.35) 48%,
+    transparent 78%
+  );
+}
 
 /* Financial KPI display value */
 .kpi-value {
@@ -230,19 +248,21 @@
   letter-spacing: 0.01em;
 }
 
-/* Card hover lift */
+/* Flat interactive card */
 .card-interactive {
-  transition: border-color 150ms ease, box-shadow 150ms ease;
+  transition:
+    border-color 150ms ease,
+    box-shadow 150ms ease;
 }
 .card-interactive:hover {
-  border-color: oklch(0.32 0.04 258);
-  box-shadow: 0 4px 16px -4px oklch(0 0 0 / 0.3);
+  border-color: oklch(0.76 0.02 80);
+  box-shadow: 0 4px 14px -4px oklch(0.2 0.018 260 / 0.08);
 }
 
 /* Drag-over state for file upload zones */
 .drag-active {
-  border-color: oklch(0.488 0.243 264.376) !important;
-  background-color: oklch(0.488 0.243 264.376 / 0.05) !important;
+  border-color: var(--color-ring) !important;
+  background-color: var(--color-accent) !important;
 }
 
 /* Smooth page transitions */

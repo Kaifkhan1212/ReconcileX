@@ -1,5 +1,4 @@
 import { useAuth } from "@/lib/auth-context";
-import { AuthModal } from "./AuthModal";
 import { BackendHealthIndicator } from "./BackendHealthIndicator";
 import type { ActiveTab } from "@/routes/index";
 import {
@@ -35,16 +34,7 @@ export function Sidebar({
   mobileOpen = false,
   onCloseMobile,
 }: SidebarProps) {
-  const {
-    user,
-    isAuthenticated,
-    logout,
-    isAdmin,
-    remainingSeconds,
-    authModalOpen,
-    setAuthModalOpen,
-    openLoginModal,
-  } = useAuth();
+  const { user, isAuthenticated, logout, isAdmin, remainingSeconds, openLoginModal } = useAuth();
 
   const formatRemainingMinutes = (seconds: number | null) => {
     if (seconds === null || seconds <= 0) return null;
@@ -81,7 +71,7 @@ export function Sidebar({
       {/* Mobile Backdrop Overlay */}
       {mobileOpen && (
         <div
-          className="fixed inset-0 bg-black/60 backdrop-blur-xs z-30 md:hidden transition-opacity"
+          className="fixed inset-0 bg-foreground/30 backdrop-blur-xs z-30 md:hidden transition-opacity"
           onClick={onCloseMobile}
           aria-hidden="true"
         />
@@ -89,14 +79,12 @@ export function Sidebar({
 
       {/* Responsive Sidebar Rail */}
       <aside
-        className={`fixed top-0 bottom-0 left-0 z-40 flex flex-col bg-[#090d16] text-slate-200 border-r border-slate-800/70 transition-transform md:transition-all duration-200 select-none ${
-          mobileOpen
-            ? "translate-x-0 w-64 shadow-2xl"
-            : "-translate-x-full md:translate-x-0"
+        className={`fixed top-0 bottom-0 left-0 z-40 flex flex-col bg-sidebar text-sidebar-foreground border-r border-sidebar-border transition-transform md:transition-all duration-200 select-none ${
+          mobileOpen ? "translate-x-0 w-64 shadow-2xl" : "-translate-x-full md:translate-x-0"
         } ${collapsed ? "md:w-16" : "md:w-64"}`}
       >
         {/* Workspace Brand Header */}
-        <div className="h-16 flex items-center justify-between px-3.5 border-b border-slate-800/70">
+        <div className="h-16 flex items-center justify-between px-3.5 border-b border-sidebar-border">
           <div
             className="flex items-center gap-3 cursor-pointer overflow-hidden group"
             onClick={() => handleItemClick("dashboard")}
@@ -106,15 +94,15 @@ export function Sidebar({
               if (e.key === "Enter" || e.key === " ") handleItemClick("dashboard");
             }}
           >
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-slate-900 border border-slate-700/80 text-white font-bold text-sm tracking-tight shadow-sm group-hover:border-slate-500 transition-colors">
-              <span className="font-mono text-indigo-400">RX</span>
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-sidebar-primary text-sidebar-primary-foreground font-bold text-sm tracking-tight shadow-xs">
+              <span className="font-mono">RX</span>
             </div>
             {(!collapsed || mobileOpen) && (
               <div className="flex flex-col min-w-0">
-                <span className="font-bold tracking-tight text-slate-100 text-sm truncate">
+                <span className="font-bold tracking-tight text-sidebar-foreground text-sm truncate">
                   ReconcileX
                 </span>
-                <span className="text-[10px] text-slate-400 font-mono tracking-wide truncate">
+                <span className="text-[10px] text-muted-foreground font-mono tracking-wide truncate">
                   Reconciliation Engine
                 </span>
               </div>
@@ -127,7 +115,7 @@ export function Sidebar({
               type="button"
               onClick={onCloseMobile}
               aria-label="Close navigation"
-              className="p-1.5 rounded-md text-slate-400 hover:text-white hover:bg-slate-800/60 md:hidden"
+              className="p-1.5 rounded-md text-muted-foreground hover:text-sidebar-foreground hover:bg-sidebar-accent/60 md:hidden"
             >
               <X className="h-4 w-4" />
             </button>
@@ -137,42 +125,46 @@ export function Sidebar({
               type="button"
               onClick={onToggleCollapse}
               aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
-              className="hidden md:block p-1.5 rounded-md text-slate-400 hover:text-white hover:bg-slate-800/60 transition-colors"
+              className="hidden md:block p-1.5 rounded-md text-muted-foreground hover:text-sidebar-foreground hover:bg-sidebar-accent/60 transition-colors"
             >
-              {collapsed ? <ChevronRight className="h-4 w-4" /> : <ChevronLeft className="h-4 w-4" />}
+              {collapsed ? (
+                <ChevronRight className="h-4 w-4" />
+              ) : (
+                <ChevronLeft className="h-4 w-4" />
+              )}
             </button>
           </div>
         </div>
 
         {/* User Identity Bar */}
-        <div className="p-3 border-b border-slate-800/60 bg-slate-900/30">
+        <div className="p-3 border-b border-sidebar-border bg-card/50">
           {isAuthenticated && user ? (
             <div
               className={`flex items-center ${
                 collapsed && !mobileOpen ? "justify-center" : "gap-2.5"
               }`}
             >
-              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-slate-800 text-white font-semibold text-xs border border-slate-700">
+              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-sidebar-accent text-sidebar-accent-foreground font-semibold text-xs border border-sidebar-border">
                 {user.username.charAt(0).toUpperCase()}
               </div>
               {(!collapsed || mobileOpen) && (
                 <div className="flex flex-col min-w-0 flex-1">
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs font-semibold text-slate-200 truncate">
+                  <div className="flex items-center justify-between gap-1.5">
+                    <span className="text-xs font-semibold text-sidebar-foreground truncate">
                       {user.username}
                     </span>
                     <span
-                      className={`text-[9px] font-mono uppercase font-medium px-1.5 py-0.5 rounded border ${
+                      className={`text-[9px] font-mono uppercase font-medium px-1.5 py-0.5 rounded-full border border-sidebar-border ${
                         isAdmin
-                          ? "bg-emerald-500/10 text-emerald-400 border-emerald-500/25"
-                          : "bg-slate-800 text-slate-300 border-slate-700"
+                          ? "bg-sidebar-accent text-sidebar-accent-foreground"
+                          : "bg-secondary text-secondary-foreground"
                       }`}
                     >
                       {user.role}
                     </span>
                   </div>
-                  <div className="flex items-center gap-1.5 text-[10px] text-slate-400 mt-0.5 font-mono">
-                    <Clock className="h-3 w-3 text-slate-500" />
+                  <div className="flex items-center gap-1.5 text-[10px] text-muted-foreground mt-0.5 font-mono">
+                    <Clock className="h-3 w-3" />
                     <span>
                       {remainingSeconds
                         ? `${formatRemainingMinutes(remainingSeconds)} session`
@@ -191,19 +183,15 @@ export function Sidebar({
                     openLoginModal();
                     if (onCloseMobile) onCloseMobile();
                   }}
-                  className="w-full flex items-center justify-between p-2 rounded-lg border border-slate-800 bg-slate-900/60 hover:bg-slate-800/60 hover:border-slate-700 transition-all text-xs group"
+                  className="w-full flex items-center justify-between p-2 rounded-lg border border-sidebar-border bg-card hover:bg-sidebar-accent/40 transition-all text-xs group"
                 >
                   <div className="flex items-center gap-2">
-                    <div className="h-6 w-6 rounded-md bg-slate-800 flex items-center justify-center text-slate-400 group-hover:text-white transition-colors">
+                    <div className="h-6 w-6 rounded-md bg-secondary flex items-center justify-center text-muted-foreground group-hover:text-foreground transition-colors">
                       <LogIn className="h-3.5 w-3.5" />
                     </div>
-                    <span className="text-slate-300 font-medium group-hover:text-white transition-colors">
-                      Guest Session
-                    </span>
+                    <span className="text-sidebar-foreground font-medium">Guest Session</span>
                   </div>
-                  <span className="text-[11px] text-indigo-400 group-hover:text-indigo-300 font-medium">
-                    Sign In &rarr;
-                  </span>
+                  <span className="text-[11px] text-foreground font-medium">Sign In &rarr;</span>
                 </button>
               ) : (
                 <button
@@ -213,7 +201,7 @@ export function Sidebar({
                     if (onCloseMobile) onCloseMobile();
                   }}
                   title="Sign In"
-                  className="p-2 rounded-lg bg-slate-900 text-slate-400 hover:text-white border border-slate-800 hover:border-slate-700 transition-colors"
+                  className="p-2 rounded-lg bg-card text-muted-foreground hover:text-foreground border border-sidebar-border transition-colors"
                 >
                   <LogIn className="h-4 w-4" />
                 </button>
@@ -224,7 +212,7 @@ export function Sidebar({
 
         {/* Navigation Category Label */}
         {(!collapsed || mobileOpen) && (
-          <div className="px-3.5 pt-3.5 pb-1 text-[10px] font-semibold tracking-wider text-slate-500 uppercase font-mono">
+          <div className="px-3.5 pt-3.5 pb-1 text-[10px] font-semibold tracking-wider text-muted-foreground uppercase font-mono">
             Navigation
           </div>
         )}
@@ -244,13 +232,15 @@ export function Sidebar({
                   collapsed && !mobileOpen ? "justify-center p-2.5" : "px-3 py-2 gap-2.5"
                 } ${
                   isActive
-                    ? "bg-slate-800 text-white border border-slate-700/80 shadow-xs"
-                    : "text-slate-400 hover:text-slate-100 hover:bg-slate-850/60"
+                    ? "bg-card text-foreground border border-sidebar-border shadow-2xs"
+                    : "text-muted-foreground hover:text-sidebar-foreground hover:bg-sidebar-accent/40"
                 }`}
               >
                 <Icon
                   className={`h-4 w-4 shrink-0 transition-colors ${
-                    isActive ? "text-indigo-400" : "text-slate-400 group-hover:text-slate-200"
+                    isActive
+                      ? "text-foreground"
+                      : "text-muted-foreground group-hover:text-sidebar-foreground"
                   }`}
                 />
                 {(!collapsed || mobileOpen) && (
@@ -262,10 +252,10 @@ export function Sidebar({
         </nav>
 
         {/* Bottom Status & Sign Out */}
-        <div className="p-3 border-t border-slate-800/70 space-y-2.5 bg-slate-900/20">
+        <div className="p-3 border-t border-sidebar-border space-y-2.5 bg-card/40">
           {(!collapsed || mobileOpen) && (
-            <div className="flex items-center justify-between">
-              <BackendHealthIndicator className="w-full justify-between" />
+            <div className="flex items-center">
+              <BackendHealthIndicator className="w-full" />
             </div>
           )}
 
@@ -277,7 +267,7 @@ export function Sidebar({
                 if (onCloseMobile) onCloseMobile();
               }}
               title={collapsed && !mobileOpen ? "Sign Out" : undefined}
-              className={`w-full flex items-center rounded-lg text-xs font-medium text-slate-400 hover:text-rose-400 hover:bg-rose-500/10 transition-colors ${
+              className={`w-full flex items-center rounded-lg text-xs font-medium text-muted-foreground hover:text-destructive hover:bg-destructive/10 transition-colors ${
                 collapsed && !mobileOpen ? "justify-center p-2.5" : "px-3 py-1.5 gap-2"
               }`}
             >
@@ -287,8 +277,6 @@ export function Sidebar({
           )}
         </div>
       </aside>
-
-      <AuthModal open={authModalOpen} onOpenChange={setAuthModalOpen} />
     </>
   );
 }

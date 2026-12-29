@@ -61,9 +61,13 @@ export function AuthModal({ open, onOpenChange }: AuthModalProps) {
         rawMessage.toLowerCase().includes("failed to fetch") ||
         rawMessage.toLowerCase().includes("network")
       ) {
-        setError("Unable to connect to authentication service. Please check your network connection.");
+        setError(
+          "Unable to connect to authentication service. Please check your network connection.",
+        );
       } else {
-        setError(rawMessage || "Authentication failed. Please verify your credentials and try again.");
+        setError(
+          rawMessage || "Authentication failed. Please verify your credentials and try again.",
+        );
       }
     } finally {
       setLoading(false);
@@ -82,23 +86,24 @@ export function AuthModal({ open, onOpenChange }: AuthModalProps) {
 
   return (
     <Dialog open={open} onOpenChange={handleClose}>
-      <DialogContent className="w-[calc(100vw-2rem)] sm:max-w-[400px] p-5 sm:p-6 bg-[#090d16] border-slate-800 text-slate-100 shadow-2xl rounded-xl">
+      <DialogContent className="w-[calc(100vw-2rem)] sm:max-w-[400px] p-5 sm:p-6 bg-card border-border text-card-foreground shadow-xl rounded-xl">
         <DialogHeader className="space-y-2 pb-1">
           <div className="flex items-center gap-3">
-            <div className="h-9 w-9 rounded-lg bg-indigo-500/10 border border-indigo-500/20 flex items-center justify-center shrink-0">
-              <Shield className="h-4.5 w-4.5 text-indigo-400" />
+            <div className="h-9 w-9 rounded-lg bg-accent border border-border flex items-center justify-center shrink-0 text-accent-foreground">
+              <Shield className="h-4.5 w-4.5" />
             </div>
             <div>
-              <DialogTitle className="text-base font-semibold text-white tracking-tight">
+              <DialogTitle className="text-base font-semibold text-foreground tracking-tight">
                 Sign In to ReconcileX
               </DialogTitle>
-              <span className="text-[11px] font-mono text-slate-400">
+              <span className="text-[11px] font-mono text-muted-foreground">
                 Financial Reconciliation Engine
               </span>
             </div>
           </div>
-          <DialogDescription className="text-xs text-slate-400 leading-relaxed pt-1">
-            Sign in with your verified credentials. Your workspace and operational permissions are determined automatically upon authentication.
+          <DialogDescription className="text-xs text-muted-foreground leading-relaxed pt-1">
+            Sign in with your verified credentials. Your workspace and operational permissions are
+            determined automatically upon authentication.
           </DialogDescription>
         </DialogHeader>
 
@@ -106,15 +111,15 @@ export function AuthModal({ open, onOpenChange }: AuthModalProps) {
           {error && (
             <div
               role="alert"
-              className="flex items-start gap-2 p-3 rounded-lg bg-rose-500/10 border border-rose-500/20 text-rose-300 text-xs leading-relaxed"
+              className="flex items-start gap-2 p-3 rounded-lg bg-destructive/10 border border-destructive/25 text-destructive text-xs leading-relaxed"
             >
-              <AlertCircle className="h-4 w-4 shrink-0 text-rose-400 mt-0.5" />
+              <AlertCircle className="h-4 w-4 shrink-0 text-destructive mt-0.5" />
               <span>{error}</span>
             </div>
           )}
 
           <div className="space-y-1.5">
-            <Label htmlFor="auth-username" className="text-xs font-medium text-slate-300">
+            <Label htmlFor="auth-username" className="text-xs font-medium text-foreground">
               Username
             </Label>
             <Input
@@ -127,17 +132,17 @@ export function AuthModal({ open, onOpenChange }: AuthModalProps) {
               }}
               required
               autoFocus
-              className="h-8.5 font-mono text-xs bg-slate-950/60 border-slate-800 text-white"
+              className="h-9 font-mono text-xs bg-background border-input text-foreground"
             />
           </div>
 
           <div className="space-y-1.5">
             <div className="flex items-center justify-between">
-              <Label htmlFor="auth-password" className="text-xs font-medium text-slate-300">
+              <Label htmlFor="auth-password" className="text-xs font-medium text-foreground">
                 Password
               </Label>
               {isHttps && (
-                <span className="text-[10px] text-emerald-400 font-mono">
+                <span className="text-[10px] text-muted-foreground font-mono">
                   Encrypted (TLS/HTTPS)
                 </span>
               )}
@@ -153,25 +158,29 @@ export function AuthModal({ open, onOpenChange }: AuthModalProps) {
                   if (error) setError(null);
                 }}
                 required
-                className="h-8.5 font-mono text-xs bg-slate-950/60 border-slate-800 text-white pr-9"
+                className="h-9 font-mono text-xs bg-background border-input text-foreground pr-9"
               />
               <button
                 type="button"
                 onClick={() => setShowPassword(!showPassword)}
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-500 hover:text-slate-300 p-0.5"
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground p-0.5"
                 title={showPassword ? "Hide password" : "Show password"}
               >
-                {showPassword ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
+                {showPassword ? (
+                  <EyeOff className="h-3.5 w-3.5" />
+                ) : (
+                  <Eye className="h-3.5 w-3.5" />
+                )}
               </button>
             </div>
           </div>
 
-          <div className="p-2.5 rounded-lg border border-slate-800/80 bg-slate-950/50 flex items-center justify-between text-[11px] text-slate-400">
+          <div className="p-2.5 rounded-lg border border-border bg-secondary/60 flex items-center justify-between text-[11px] text-muted-foreground">
             <span className="flex items-center gap-1.5">
-              <Shield className="h-3 w-3 text-indigo-400" />
+              <Shield className="h-3 w-3 text-foreground" />
               Role Verification
             </span>
-            <span className="font-mono text-[10px] text-slate-300">
+            <span className="font-mono text-[10px] text-foreground">
               Automatic (ADMIN / VIEWER)
             </span>
           </div>
@@ -182,7 +191,7 @@ export function AuthModal({ open, onOpenChange }: AuthModalProps) {
               variant="ghost"
               size="sm"
               onClick={() => handleClose(false)}
-              className="h-8 text-xs text-slate-400 hover:text-white"
+              className="h-8 text-xs text-muted-foreground hover:text-foreground"
             >
               Cancel
             </Button>
@@ -190,7 +199,7 @@ export function AuthModal({ open, onOpenChange }: AuthModalProps) {
               type="submit"
               size="sm"
               disabled={loading}
-              className="h-8 px-4 text-xs font-semibold gap-1.5 bg-indigo-600 hover:bg-indigo-500 text-white shadow-xs"
+              className="h-8 px-4 rounded-full text-xs font-semibold gap-1.5 bg-primary hover:bg-primary/90 text-primary-foreground shadow-xs"
             >
               {loading ? (
                 <>
