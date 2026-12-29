@@ -10,7 +10,6 @@ import { ResultsView } from "@/components/ResultsView";
 import { AuditView } from "@/components/AuditView";
 import { UserManagementView } from "@/components/UserManagementView";
 import { SettingsView } from "@/components/SettingsView";
-import { BackendHealthIndicator } from "@/components/BackendHealthIndicator";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { Shield, AlertTriangle, X, Menu, LogIn } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -206,7 +205,6 @@ function Index() {
 
               {/* Right Controls */}
               <div className="flex items-center gap-2 shrink-0">
-                <BackendHealthIndicator className="hidden sm:inline-flex rounded-full" />
                 <ThemeToggle />
                 <Button
                   size="sm"
@@ -243,7 +241,6 @@ function Index() {
                   );
                 })}
               </div>
-              <BackendHealthIndicator className="sm:hidden rounded-full text-[11px] px-2 py-0.5" />
             </nav>
           </header>
         ) : (
@@ -290,7 +287,6 @@ function Index() {
                   </span>
                 </div>
               )}
-              <BackendHealthIndicator className="rounded-full" />
               <ThemeToggle />
             </div>
           </header>

@@ -53,13 +53,10 @@ export function BackendHealthIndicator({
 
   return (
     <div
-      className={`inline-flex items-center justify-between gap-2 px-2.5 py-1 rounded-md border border-border bg-card text-foreground text-xs font-medium transition-all ${className}`}
-      title="Backend engine connected and ready"
+      className={`inline-flex items-center justify-between gap-2 px-3 py-1 rounded-md border border-border bg-card text-foreground text-xs font-medium transition-all ${className}`}
+      title="API server connected"
     >
-      <span className="inline-flex items-center gap-2 min-w-0">
-        <span className="h-2 w-2 rounded-full shrink-0 bg-match-exact animate-pulse" />
-        <span className="font-mono text-foreground truncate">Engine Reachable</span>
-      </span>
+      <span className="font-mono text-foreground truncate">System Online</span>
 
       {showRefresh && (
         <button

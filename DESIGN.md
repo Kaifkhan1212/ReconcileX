@@ -149,7 +149,7 @@ Soft pastels (and deep muted pastels in Night Ledger dark mode) are reserved for
 - **Missing / Exception / Rejected (Red / Rose)** (`oklch(0.48 0.19 24)` / Dark: `oklch(0.71 0.17 24)`): Applied solely to unmatched records (`MISSING_IN_BANK`, `MISSING_IN_INTERNAL`, `UNEXPECTED_BANK_DEBIT`), rejected duplicate imports (`IMPORT_DUPLICATE_REJECTED`), and failed/error states.
 
 ### Named Rules
-**The Semantic Sanctity Rule:** Green, amber, and red are used **exclusively** for match status and failed/rejected states. They are never used for decorative cards, role tags, or brand accents. **Single documented exception:** the live `"Engine Reachable"` status dot in `BackendHealthIndicator` uses the green indicator dot when the backend is reachable.
+**The Semantic Sanctity Rule:** Green, amber, and red are used **exclusively** for match status and failed/rejected states. They are never used for decorative cards, role tags, or brand accents.
 
 ## Typography
 

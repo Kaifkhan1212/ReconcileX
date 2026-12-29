@@ -106,12 +106,12 @@ export function GuestDashboardView({ onNavigate: _onNavigate }: GuestDashboardVi
   const { openLoginModal } = useAuth();
 
   return (
-    <div className="space-y-14 sm:space-y-18 max-w-6xl mx-auto">
+    <div className="space-y-10 sm:space-y-12 max-w-6xl mx-auto">
       {/* Hero Section: Headline + Animated Matching Demo */}
-      <section className="relative home-hero-wash rounded-3xl pt-4 pb-8 sm:pt-8 sm:pb-12 px-2 sm:px-4 space-y-10 sm:space-y-12">
+      <section className="relative home-hero-wash rounded-3xl pt-2 pb-2 sm:pt-3 sm:pb-2 px-2 sm:px-4 space-y-6 sm:space-y-7">
         {/* Centered Italic Serif Headline + CTA */}
-        <div className="text-center max-w-2xl mx-auto space-y-5">
-          <h1 className="font-serif italic text-4xl sm:text-5xl lg:text-[3.5rem] font-normal tracking-tight text-foreground leading-[1.08]">
+        <div className="text-center max-w-2xl mx-auto space-y-3">
+          <h1 className="font-serif italic text-3xl sm:text-4xl lg:text-[2.65rem] font-normal tracking-tight text-foreground leading-[1.08]">
             Bank statements &amp; ledgers,
             <br />
             <span className="relative inline-block">
@@ -120,7 +120,7 @@ export function GuestDashboardView({ onNavigate: _onNavigate }: GuestDashboardVi
                 aria-hidden="true"
                 viewBox="0 0 260 14"
                 fill="none"
-                className="w-full h-3 mt-0.5 text-ring"
+                className="w-full h-2.5 mt-0.5 text-ring"
                 preserveAspectRatio="none"
               >
                 <path
@@ -133,16 +133,16 @@ export function GuestDashboardView({ onNavigate: _onNavigate }: GuestDashboardVi
             </span>
           </h1>
 
-          <p className="text-sm sm:text-base text-muted-foreground leading-relaxed max-w-xl mx-auto">
+          <p className="text-sm text-muted-foreground leading-relaxed max-w-xl mx-auto">
             Match bank statement CSVs against internal accounting ledgers in INR through 12
             deterministic rules — surfacing exact matches, timing variances, and missing records.
           </p>
 
-          <div className="pt-1 flex flex-col items-center gap-2.5">
+          <div className="pt-0.5 flex flex-col items-center gap-1.5">
             <Button
-              size="lg"
+              size="default"
               onClick={openLoginModal}
-              className="rounded-full h-11 px-7 text-sm font-semibold gap-2 bg-primary text-primary-foreground hover:bg-primary/90 shadow-sm"
+              className="rounded-full h-10 px-6 text-sm font-semibold gap-2 bg-primary text-primary-foreground hover:bg-primary/90 shadow-sm"
             >
               <LogIn className="h-4 w-4" />
               Sign In to ReconcileX
@@ -156,35 +156,35 @@ export function GuestDashboardView({ onNavigate: _onNavigate }: GuestDashboardVi
         {/* Animated Matching Demo */}
         <div
           aria-label="Sample bank and ledger matching demonstration"
-          className="max-w-5xl mx-auto rounded-2xl border border-border bg-card p-4 sm:p-6 shadow-sm space-y-4"
+          className="max-w-5xl mx-auto rounded-2xl border border-border bg-card p-3.5 sm:p-4 shadow-sm space-y-2.5"
         >
-          <div className="flex items-center justify-between gap-2 flex-wrap border-b border-border pb-3">
+          <div className="flex items-center justify-between gap-2 flex-wrap border-b border-border pb-2">
             <div className="flex items-center gap-2">
               <span className="text-xs font-semibold text-foreground">
                 12-Pass Deterministic Matching Preview
               </span>
-              <span className="inline-flex items-center rounded-full border border-border bg-secondary px-2.5 py-0.5 text-[11px] font-medium text-muted-foreground">
+              <span className="inline-flex items-center rounded-full border border-border bg-secondary px-2 py-0.5 text-[11px] font-medium text-muted-foreground">
                 Sample data
               </span>
             </div>
-            <div className="hidden md:grid grid-cols-[1fr_140px_1fr] w-full pt-2 text-[11px] font-mono uppercase tracking-wider text-muted-foreground">
+            <div className="hidden md:grid grid-cols-[1fr_200px_1fr] w-full pt-1 text-[11px] font-mono uppercase tracking-wider text-muted-foreground">
               <span>Bank Statement (4 rows)</span>
               <span className="text-center">Rule Match</span>
               <span className="text-right">Internal Ledger (4 rows)</span>
             </div>
           </div>
 
-          <div className="space-y-3">
+          <div className="space-y-2">
             {SAMPLE_PAIRS.map((pair) => {
               const tone = getToneClasses(pair.tone);
               const isMissing = pair.tone === "missing";
               return (
                 <div
                   key={pair.id}
-                  className="grid grid-cols-1 md:grid-cols-[1fr_140px_1fr] items-center gap-2.5 md:gap-3 p-3 md:p-0 rounded-xl md:rounded-none border md:border-0 border-border bg-background/60 md:bg-transparent"
+                  className="grid grid-cols-1 md:grid-cols-[1fr_200px_1fr] items-center gap-2 md:gap-3 p-2.5 md:p-0 rounded-xl md:rounded-none border md:border-0 border-border bg-background/60 md:bg-transparent"
                 >
                   {/* Left: Bank Statement Row */}
-                  <div className="rounded-xl border border-border bg-background p-3 flex items-center justify-between gap-3">
+                  <div className="rounded-lg border border-border bg-background px-3 py-2 flex items-center justify-between gap-3">
                     <div className="min-w-0">
                       <div className="font-mono text-xs font-semibold text-foreground truncate">
                         {pair.bankRef}
@@ -199,18 +199,18 @@ export function GuestDashboardView({ onNavigate: _onNavigate }: GuestDashboardVi
                   </div>
 
                   {/* Center: Animated Connection Line + Status Pill */}
-                  <div className="flex flex-col items-center justify-center gap-1 py-0.5">
+                  <div className="flex flex-col items-center justify-center gap-0.5">
                     <svg
                       aria-hidden="true"
-                      viewBox="0 0 140 16"
-                      className="hidden md:block w-full h-4 overflow-visible"
+                      viewBox="0 0 200 12"
+                      className="hidden md:block w-full h-3 overflow-visible"
                     >
                       {isMissing ? (
                         <line
                           x1="4"
-                          y1="8"
-                          x2="136"
-                          y2="8"
+                          y1="6"
+                          x2="196"
+                          y2="6"
                           strokeWidth="2"
                           strokeDasharray="4 4"
                           className={tone.stroke}
@@ -218,9 +218,9 @@ export function GuestDashboardView({ onNavigate: _onNavigate }: GuestDashboardVi
                       ) : (
                         <line
                           x1="4"
-                          y1="8"
-                          x2="136"
-                          y2="8"
+                          y1="6"
+                          x2="196"
+                          y2="6"
                           strokeWidth="2"
                           strokeLinecap="round"
                           style={{ animationDelay: `${pair.delayMs}ms` }}
@@ -229,7 +229,7 @@ export function GuestDashboardView({ onNavigate: _onNavigate }: GuestDashboardVi
                       )}
                     </svg>
                     <span
-                      className={`inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 text-[10px] font-medium whitespace-nowrap ${tone.pill}`}
+                      className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[10px] font-medium whitespace-nowrap ${tone.pill}`}
                     >
                       <span className={`h-1.5 w-1.5 rounded-full shrink-0 ${tone.dot}`} />
                       {pair.statusLabel}
@@ -238,7 +238,7 @@ export function GuestDashboardView({ onNavigate: _onNavigate }: GuestDashboardVi
 
                   {/* Right: Internal Ledger Row */}
                   <div
-                    className={`rounded-xl border p-3 flex items-center justify-between gap-3 ${
+                    className={`rounded-lg border px-3 py-2 flex items-center justify-between gap-3 ${
                       isMissing
                         ? "border-match-missing/35 bg-match-missing/5"
                         : "border-border bg-background"
