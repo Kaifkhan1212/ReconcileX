@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { useAuth } from "@/lib/auth-context";
 import { Sidebar } from "@/components/Sidebar";
+import { AuthModal } from "@/components/AuthModal";
 import { DashboardView } from "@/components/DashboardView";
 import { ImportsView } from "@/components/ImportsView";
 import { RunsView } from "@/components/RunsView";
@@ -9,24 +10,24 @@ import { ResultsView } from "@/components/ResultsView";
 import { AuditView } from "@/components/AuditView";
 import { UserManagementView } from "@/components/UserManagementView";
 import { SettingsView } from "@/components/SettingsView";
-import { BackendHealthIndicator } from "@/components/BackendHealthIndicator";
-import { Shield, AlertTriangle, X, Menu } from "lucide-react";
+import { ThemeToggle } from "@/components/ThemeToggle";
+import { Shield, AlertTriangle, X, Menu, LogIn } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 export type ActiveTab =
-  | "dashboard"
-  | "imports"
-  | "runs"
-  | "results"
-  | "audit"
-  | "users"
-  | "settings";
+  "dashboard" | "imports" | "runs" | "results" | "audit" | "users" | "settings";
 
 export const Route = createFileRoute("/")({
   component: Index,
 });
 
 const ADMIN_ONLY_TABS: ActiveTab[] = ["imports", "audit", "users", "settings"];
+
+const GUEST_NAV_ITEMS: Array<{ id: ActiveTab; label: string }> = [
+  { id: "dashboard", label: "Home" },
+  { id: "runs", label: "Runs" },
+  { id: "results", label: "Results" },
+];
 
 function Index() {
   const {
@@ -35,6 +36,8 @@ function Index() {
     isAuthenticated,
     sessionExpired,
     dismissSessionExpired,
+    authModalOpen,
+    setAuthModalOpen,
     openLoginModal,
   } = useAuth();
   const [activeTab, setActiveTab] = useState<ActiveTab>("dashboard");
@@ -108,109 +111,195 @@ function Index() {
   };
 
   const currentMeta = pageTitles[activeTab] || pageTitles.dashboard;
-  const isGuestDashboard = !isAuthenticated && activeTab === "dashboard";
-  const displayTitle = isGuestDashboard ? "ReconcileX Workspace" : currentMeta.title;
-  const displaySubtitle = isGuestDashboard
-    ? "Automated financial reconciliation & multi-pass matching engine"
-    : currentMeta.subtitle;
-  const displayTag = isGuestDashboard ? "GUEST" : activeTab.toUpperCase();
 
   return (
-    <div className="min-h-screen bg-[#07090e] text-slate-100 flex flex-row antialiased overflow-x-hidden">
-      {/* Responsive Command Sidebar */}
-      <Sidebar
-        activeTab={activeTab}
-        onTabChange={handleNavigate}
-        collapsed={sidebarCollapsed}
-        onToggleCollapse={() => setSidebarCollapsed(!sidebarCollapsed)}
-        mobileOpen={mobileSidebarOpen}
-        onCloseMobile={() => setMobileSidebarOpen(false)}
-      />
+    <div className="min-h-screen bg-background text-foreground flex flex-row antialiased overflow-x-hidden">
+      {/* Hide Sidebar for unauthenticated guests; show for signed-in ADMIN / VIEWER */}
+      {isAuthenticated && (
+        <Sidebar
+          activeTab={activeTab}
+          onTabChange={handleNavigate}
+          collapsed={sidebarCollapsed}
+          onToggleCollapse={() => setSidebarCollapsed(!sidebarCollapsed)}
+          mobileOpen={mobileSidebarOpen}
+          onCloseMobile={() => setMobileSidebarOpen(false)}
+        />
+      )}
 
-      {/* Main Content Arena with Responsive Margins */}
+      {/* Main Content Arena */}
       <div
         className={`flex-1 flex flex-col min-w-0 transition-all duration-200 ml-0 ${
-          sidebarCollapsed ? "md:ml-16" : "md:ml-64"
+          isAuthenticated ? (sidebarCollapsed ? "md:ml-16" : "md:ml-64") : ""
         }`}
       >
         {/* Session Expired Banner */}
         {sessionExpired && (
-          <div className="bg-amber-500/10 border-b border-amber-500/30 px-4 sm:px-6 py-2.5 text-xs text-amber-200 flex items-center justify-between shrink-0 z-30">
+          <div className="bg-secondary border-b border-border px-4 sm:px-6 py-2.5 text-xs text-foreground flex items-center justify-between shrink-0 z-30">
             <div className="flex items-center gap-2 flex-wrap">
-              <AlertTriangle className="h-4 w-4 shrink-0 text-amber-400" />
+              <AlertTriangle className="h-4 w-4 shrink-0 text-foreground" />
               <span className="font-medium">
                 Your session has expired. Please sign in again to continue.
               </span>
               <Button
                 size="sm"
                 variant="outline"
-                className="h-6 px-2.5 text-[11px] ml-2 border-amber-500/40 text-amber-200 hover:bg-amber-500/20 bg-transparent"
+                className="h-7 px-3 text-[11px] ml-1 rounded-full bg-card"
                 onClick={openLoginModal}
               >
                 Sign In
               </Button>
             </div>
             <button
+              type="button"
               onClick={dismissSessionExpired}
-              className="text-amber-400 hover:text-amber-100 p-1 rounded hover:bg-amber-500/20 transition-colors"
+              className="text-muted-foreground hover:text-foreground p-1 rounded hover:bg-muted transition-colors"
               title="Dismiss"
+              aria-label="Dismiss session expired notice"
             >
               <X className="h-4 w-4" />
             </button>
           </div>
         )}
 
-        {/* Top Header Command Rail */}
-        <header className="sticky top-0 z-20 h-16 border-b border-slate-800/80 bg-[#07090e]/95 backdrop-blur-sm px-4 sm:px-6 flex items-center justify-between gap-3">
-          <div className="flex items-center gap-3 min-w-0">
-            {/* Mobile Hamburger Toggle Button */}
-            <button
-              type="button"
-              onClick={() => setMobileSidebarOpen(true)}
-              className="p-1.5 rounded-lg border border-slate-800 bg-slate-900 text-slate-300 hover:text-white md:hidden shrink-0"
-              aria-label="Open navigation menu"
-            >
-              <Menu className="h-5 w-5" />
-            </button>
-
-            <div className="min-w-0">
-              <div className="flex items-center gap-2">
-                <h1 className="text-sm font-semibold tracking-tight text-slate-100 truncate">
-                  {displayTitle}
-                </h1>
-                <span className="text-[10px] font-mono font-medium px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-slate-700 shrink-0">
-                  {displayTag}
+        {/* Top Navigation: Floating Pill Header for Guests, Workspace Header when Authenticated */}
+        {!isAuthenticated ? (
+          <header className="sticky top-0 z-20 bg-background/90 backdrop-blur-sm border-b border-border/70">
+            <div className="max-w-6xl mx-auto h-16 px-4 sm:px-6 flex items-center justify-between gap-3">
+              {/* Brand */}
+              <button
+                type="button"
+                onClick={() => handleNavigate("dashboard")}
+                className="flex items-center gap-2.5 shrink-0 cursor-pointer group focus-visible:outline-none"
+              >
+                <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary text-primary-foreground font-mono font-semibold text-xs tracking-tight shadow-xs">
+                  RX
+                </div>
+                <span className="font-semibold tracking-tight text-foreground text-base">
+                  ReconcileX
                 </span>
-              </div>
-              <p className="text-[12px] text-slate-400 truncate max-w-xl hidden sm:block">
-                {displaySubtitle}
-              </p>
-            </div>
-          </div>
+              </button>
 
-          <div className="flex items-center gap-2.5 shrink-0">
-            {isAuthenticated && user && (
-              <div className="hidden md:flex items-center gap-2 px-2.5 py-1 rounded-md bg-slate-900 border border-slate-800 text-[11px] font-mono text-slate-300">
-                <Shield className="h-3.5 w-3.5 text-indigo-400" />
-                <span className="font-medium text-slate-100">{user.username}</span>
-                <span className="text-slate-600">•</span>
-                <span
-                  className={`inline-flex items-center px-1.5 py-0.2 rounded font-semibold text-[10px] ${
-                    isAdmin
-                      ? "bg-emerald-500/10 text-emerald-400 border border-emerald-500/20"
-                      : "bg-slate-800 text-slate-300 border border-slate-700"
-                  }`}
+              {/* Centered Floating Pill Nav (Desktop/Tablet) */}
+              <nav
+                aria-label="Primary"
+                className="hidden md:flex items-center gap-1 rounded-full border border-border bg-card px-1.5 py-1 shadow-xs"
+              >
+                {GUEST_NAV_ITEMS.map((item) => {
+                  const isActive = activeTab === item.id;
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onClick={() => handleNavigate(item.id)}
+                      className={`px-4 py-1.5 rounded-full text-xs font-medium transition-colors cursor-pointer ${
+                        isActive
+                          ? "bg-secondary text-foreground font-semibold"
+                          : "text-muted-foreground hover:text-foreground"
+                      }`}
+                    >
+                      {item.label}
+                    </button>
+                  );
+                })}
+              </nav>
+
+              {/* Right Controls */}
+              <div className="flex items-center gap-2 shrink-0">
+                <ThemeToggle />
+                <Button
+                  size="sm"
+                  onClick={openLoginModal}
+                  className="rounded-full h-9 px-4 text-xs font-semibold gap-1.5 bg-primary text-primary-foreground hover:bg-primary/90 shadow-xs"
                 >
-                  {user.role}
-                </span>
+                  <LogIn className="h-3.5 w-3.5" />
+                  <span>Sign In</span>
+                </Button>
               </div>
-            )}
-            <BackendHealthIndicator />
-          </div>
-        </header>
+            </div>
 
-        {/* Dynamic Screen Viewport with Responsive Padding */}
-        <main className="flex-1 p-3.5 sm:p-6 overflow-x-hidden">
+            {/* Mobile Nav Strip */}
+            <nav
+              aria-label="Mobile primary"
+              className="flex md:hidden items-center justify-between gap-2 border-t border-border/60 px-4 py-2 bg-background"
+            >
+              <div className="flex items-center gap-1">
+                {GUEST_NAV_ITEMS.map((item) => {
+                  const isActive = activeTab === item.id;
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onClick={() => handleNavigate(item.id)}
+                      className={`px-3 py-1.5 rounded-full text-xs font-medium transition-colors cursor-pointer ${
+                        isActive
+                          ? "bg-card text-foreground border border-border font-semibold shadow-2xs"
+                          : "text-muted-foreground hover:text-foreground"
+                      }`}
+                    >
+                      {item.label}
+                    </button>
+                  );
+                })}
+              </div>
+            </nav>
+          </header>
+        ) : (
+          <header className="sticky top-0 z-20 h-16 border-b border-border bg-background/95 backdrop-blur-sm px-4 sm:px-6 flex items-center justify-between gap-3">
+            <div className="flex items-center gap-3 min-w-0">
+              {/* Mobile Hamburger Toggle Button */}
+              <button
+                type="button"
+                onClick={() => setMobileSidebarOpen(true)}
+                className="p-1.5 rounded-lg border border-border bg-card text-foreground hover:bg-secondary md:hidden shrink-0"
+                title="Open navigation menu"
+                aria-label="Open navigation menu"
+              >
+                <Menu className="h-5 w-5" />
+              </button>
+
+              <div className="min-w-0">
+                <div className="flex items-center gap-2 text-xs">
+                  <span className="font-medium text-muted-foreground truncate">
+                    Workspace
+                  </span>
+                  <span className="text-border">/</span>
+                  <span className="font-medium text-foreground truncate">
+                    {currentMeta.title}
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-2.5 shrink-0">
+              {user && (
+                <div className="hidden md:flex items-center gap-2 px-2.5 py-1 rounded-full bg-card border border-border text-[11px] font-mono text-muted-foreground">
+                  <Shield className="h-3.5 w-3.5 text-foreground" />
+                  <span className="font-medium text-foreground">{user.username}</span>
+                  <span className="text-border">•</span>
+                  <span
+                    className={`inline-flex items-center px-1.5 py-0.2 rounded-full font-semibold text-[10px] border border-border ${
+                      isAdmin
+                        ? "bg-accent text-accent-foreground"
+                        : "bg-secondary text-secondary-foreground"
+                    }`}
+                  >
+                    {user.role}
+                  </span>
+                </div>
+              )}
+              <ThemeToggle />
+            </div>
+          </header>
+        )}
+
+        {/* Dynamic Screen Viewport */}
+        <main
+          className={`flex-1 overflow-x-hidden ${
+            !isAuthenticated && activeTab === "dashboard"
+              ? "px-4 sm:px-6 py-8 sm:py-12"
+              : "p-3.5 sm:p-6"
+          }`}
+        >
           {activeTab === "dashboard" && <DashboardView onNavigate={handleNavigate} />}
           {activeTab === "imports" && isAdmin && (
             <ImportsView onProceedToRun={handleProceedToRun} />
@@ -229,17 +318,21 @@ function Index() {
         </main>
 
         {/* Global Footer */}
-        <footer className="border-t border-slate-800/80 py-3 px-4 sm:px-6 bg-[#07090e] text-[12px] text-slate-400 flex flex-col sm:flex-row items-center justify-between gap-2">
-          <div className="flex items-center gap-2 text-center sm:text-left">
-            <span className="font-semibold text-slate-200">ReconcileX</span>
-            <span className="text-slate-600">—</span>
-            <span>Deterministic Multi-Pass Financial Reconciliation Engine</span>
-          </div>
-          <div className="text-[11px] font-mono text-slate-500">
-            Append-Only Audit Enforced
+        <footer className="border-t border-border py-3.5 px-4 sm:px-6 bg-background text-[12px] text-muted-foreground">
+          <div className="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
+            <div className="flex items-center gap-2 text-center sm:text-left">
+              <span className="font-semibold text-foreground">ReconcileX</span>
+              <span className="text-border">—</span>
+              <span>Deterministic Financial Reconciliation Engine</span>
+            </div>
+            <div className="text-[11px] font-mono text-muted-foreground">
+              Append-Only Audit Enforced
+            </div>
           </div>
         </footer>
       </div>
+
+      <AuthModal open={authModalOpen} onOpenChange={setAuthModalOpen} />
     </div>
   );
 }

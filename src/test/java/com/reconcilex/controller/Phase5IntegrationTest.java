@@ -52,7 +52,6 @@ import com.reconcilex.service.AuditEventService;
 import com.reconcilex.service.FileImportService;
 import com.reconcilex.service.ReconciliationReportService;
 import com.reconcilex.service.ReconciliationService;
-import com.reconcilex.util.TestStatementCounter;
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @AutoConfigureMockMvc

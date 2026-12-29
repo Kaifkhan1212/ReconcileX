@@ -53,21 +53,19 @@ export function BackendHealthIndicator({
 
   return (
     <div
-      className={`inline-flex items-center gap-2 px-2.5 py-1 rounded-md border text-xs font-medium transition-all border-emerald-500/25 bg-emerald-500/10 text-emerald-400 ${className}`}
-      title="Backend engine connected and ready"
+      className={`inline-flex items-center justify-between gap-2 px-3 py-1 rounded-md border border-border bg-card text-foreground text-xs font-medium transition-all ${className}`}
+      title="API server connected"
     >
-      <span className="h-2 w-2 rounded-full shrink-0 bg-emerald-400 animate-pulse" />
-      <span className="font-mono flex items-center gap-1 text-emerald-400">
-        Engine Reachable
-      </span>
+      <span className="font-mono text-foreground truncate">System Online</span>
 
       {showRefresh && (
         <button
           type="button"
           onClick={handleManualRefresh}
           disabled={loading}
+          title="Refresh connection health"
           aria-label="Refresh connection health"
-          className="ml-0.5 p-0.5 rounded text-current hover:opacity-80 transition-opacity"
+          className="ml-0.5 p-0.5 rounded text-muted-foreground hover:text-foreground transition-colors shrink-0"
         >
           <RefreshCw className={`h-3 w-3 ${loading ? "animate-spin" : ""}`} />
         </button>
