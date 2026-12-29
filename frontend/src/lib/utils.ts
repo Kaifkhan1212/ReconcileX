@@ -207,6 +207,17 @@ export function formatAuditDetailsSummary(
     }
   }
 
+  if (eventType === "MATCH_DECISION") {
+    const resultId = str("resultId");
+    const ruleName = str("ruleName");
+    const resultType = str("resultType");
+    const outcome = resultType ? getOutcomeLabel(resultType) : null;
+    const rule = ruleName ? getRuleLabel(ruleName) : null;
+    if (outcome || rule) {
+      return `Classified as ${outcome ?? "match"}${rule ? ` using ${rule}` : ""}${resultId ? ` (Result #${resultId})` : ""}.`;
+    }
+  }
+
   if (eventType === "USER_CREATED") {
     const username = str("username");
     const role = str("role");
